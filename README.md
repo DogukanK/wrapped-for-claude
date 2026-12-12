@@ -171,7 +171,8 @@ installers while redirecting the old homepage), `-trust-proxy` (default true: X-
 loopback or private peers), `-dl` (a folder with `wrapped-darwin-arm64`, `wrapped-darwin-amd64`,
 `wrapped-linux-amd64`, `wrapped-linux-arm64`, `wrapped-windows-amd64.exe` and their `SHA256SUMS`, made with
 `shasum -a 256 wrapped-* > SHA256SUMS`), `-ip-header` (headers your host sets to the client address, such as
-`CF-Connecting-IP,X-Real-IP`). A `Dockerfile` is included. Deploy the server before new programs: a new program
+`CF-Connecting-IP,X-Real-IP`; with `WRAPPED_PROXY_SECRET` set, all but the last are trusted only on requests
+whose `X-Wrapped-Proxy` header carries that secret, which your CDN adds). A `Dockerfile` is included. Deploy the server before new programs: a new program
 writes links only the new page reads.
 
 wrapped.kurnaz.dev runs on Vercel from `Dockerfile.vercel`, which also builds the programs for `/dl`. With
@@ -214,7 +215,7 @@ Or add the badge to any README:
 ## Contributing
 
 Translations, new badges, classes and card designs are the easiest way in. See [CONTRIBUTING.md](CONTRIBUTING.md)
-and the [good first issues](https://github.com/DogukanK/wrapped-for-claude/labels/good%20first%20issue).
+and the [open issues](https://github.com/DogukanK/wrapped-for-claude/issues).
 
 <a href="https://star-history.com/#DogukanK/wrapped-for-claude&Date">
   <picture>

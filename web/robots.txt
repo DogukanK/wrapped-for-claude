@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /o/
+
+Sitemap: https://wrapped.kurnaz.dev/sitemap.xml

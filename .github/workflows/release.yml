@@ -26,7 +26,7 @@ jobs:
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
             os=${target%/*}; arch=${target#*/}; o=out/wrapped-$os-$arch
             if [ "$os" = windows ]; then o=$o.exe; fi
-            GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$o" .
+            GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_REF_NAME}" -o "$o" .
           done
           cd out && sha256sum wrapped-* > SHA256SUMS
       - name: Publish

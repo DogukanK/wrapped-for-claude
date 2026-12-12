@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"fmt"
 	"html/template"
 	"io"
 	"io/fs"
@@ -372,6 +373,7 @@ type server struct {
 	legacyHost     string
 	trustXFF       bool
 	ipHeaders      []string // set by the hosting platform, trusted as the client address when present
+	proxySecret    string   // when set, ipHeaders but the last need it in proxySecretHeader
 	analytics      string   // script tag for the public site's analytics; empty in local mode and tests
 	csp            string
 	postLim        *limiter
@@ -383,10 +385,20 @@ type server struct {
 }
 
 // clientIP honours X-Forwarded-For only when the direct peer is a local reverse proxy.
+const proxySecretHeader = "X-Wrapped-Proxy"
+
+// version is set at release time with -ldflags "-X main.version=vX.Y.Z".
+var version = "dev"
+
 func (sv *server) clientIP(r *http.Request) string {
-	// shortcut: anyone reaching the platform URL directly can pick these headers and so their rate-limit
-	// bucket; fine while the limits only guard against accidents, move limits to the Vercel Firewall if abused.
-	for _, h := range sv.ipHeaders {
+	// Anyone reaching the platform URL directly can forge CF-Connecting-IP, so with a proxy secret set only
+	// requests carrying it (added by a Cloudflare rule) may use the earlier headers; the rest get the last one,
+	// which the platform sets itself. shortcut: limits are per instance, move them to the Vercel Firewall if abused.
+	hs := sv.ipHeaders
+	if sv.proxySecret != "" && len(hs) > 1 && subtle.ConstantTimeCompare([]byte(r.Header.Get(proxySecretHeader)), []byte(sv.proxySecret)) != 1 {
+		hs = hs[len(hs)-1:]
+	}
+	for _, h := range hs {
 		if v := strings.TrimSpace(r.Header.Get(h)); v != "" {
 			return v
 		}
@@ -785,6 +797,10 @@ func (sv *server) setAnalytics(vercel bool, gaID, posthogKey, posthogHost string
 
 func main() {
 	// No arguments (as npx, brew or a double click run it) means the local flow; the server always gets flags.
+	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
+		fmt.Println("wrapped", version)
+		return
+	}
 	if len(os.Args) == 1 || os.Args[1] == "local" {
 		if err := runLocal(os.Args[min(2, len(os.Args)):]); err != nil {
 			log.Fatal(err)
@@ -810,6 +826,7 @@ func main() {
 	sv.dlDir = *dl
 	if *ipHeaders != "" {
 		sv.ipHeaders = strings.Split(*ipHeaders, ",")
+		sv.proxySecret = strings.TrimSpace(os.Getenv("WRAPPED_PROXY_SECRET"))
 	}
 	if err := sv.setAnalytics(os.Getenv("WRAPPED_VERCEL_ANALYTICS") == "1", os.Getenv("WRAPPED_GA_ID"),
 		os.Getenv("WRAPPED_POSTHOG_KEY"), os.Getenv("WRAPPED_POSTHOG_HOST")); err != nil {

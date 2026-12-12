@@ -167,3 +167,30 @@ func TestAnalyticsOnlyOnPublicPages(t *testing.T) {
 		t.Fatal("bad GA id accepted")
 	}
 }
+
+func TestClientIPNeedsProxySecretForCloudflareHeader(t *testing.T) {
+	sv, _ := newTestServer(t)
+	sv.ipHeaders = []string{"CF-Connecting-IP", "X-Real-IP"}
+	sv.proxySecret = "s3cret"
+	req := func(secret string) *http.Request {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.Header.Set("CF-Connecting-IP", "203.0.113.7")
+		r.Header.Set("X-Real-IP", "198.51.100.1")
+		if secret != "" {
+			r.Header.Set(proxySecretHeader, secret)
+		}
+		return r
+	}
+	if got := sv.clientIP(req("s3cret")); got != "203.0.113.7" {
+		t.Fatalf("with secret: got %q, want the Cloudflare client address", got)
+	}
+	for _, s := range []string{"", "wrong"} {
+		if got := sv.clientIP(req(s)); got != "198.51.100.1" {
+			t.Fatalf("secret %q: got %q, want the platform address", s, got)
+		}
+	}
+	sv.proxySecret = ""
+	if got := sv.clientIP(req("")); got != "203.0.113.7" {
+		t.Fatalf("no secret configured: got %q, want the first header", got)
+	}
+}
