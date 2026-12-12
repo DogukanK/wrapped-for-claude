@@ -10,6 +10,13 @@ Run this command with the Bash tool, exactly as written. Claude Code asks the us
 curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh
 ```
 
+On Windows (the platform is win32, or `uname` says MINGW, MSYS or CYGWIN), `install.sh` refuses to run, so
+run this instead, also exactly as written:
+
+```
+powershell -NoProfile -Command "& ([ScriptBlock]::Create((irm https://wrapped.kurnaz.dev/install.ps1))) -Agent"
+```
+
 It downloads the `wrapped` program into a temporary folder, checks it against the published checksums, reads
 the Claude Code data on this computer, opens the story in the browser and exits. Inside Claude Code it
 deliberately prints no usage numbers, so none of them reach this conversation, and it uploads nothing: the
