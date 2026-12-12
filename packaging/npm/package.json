@@ -1,6 +1,6 @@
 {
   "name": "wrapped-for-claude",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Your year with Claude and Claude Code as a tap-through story. Runs on your computer.",
   "keywords": ["claude", "claude-code", "wrapped", "year-in-review"],
   "homepage": "https://wrapped.kurnaz.dev",

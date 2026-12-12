@@ -53,3 +53,4 @@ screenshots/
 .claude/
 !/testdata/app/local-agent-mode-sessions/acct/org/local_cw1/.claude/
 .DS_Store
+.vercel
