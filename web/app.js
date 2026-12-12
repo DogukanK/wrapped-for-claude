@@ -777,7 +777,7 @@ function cardExtras(R) {
   return {
     tools: c ? c.topTools.slice(0, 5) : [], cmds: D ? D.commands.filter(([k]) => k !== "other").slice(0, 5) : [],
     hours: R.hours, prompts: c ? c.prompts : 0, msgs: R.msgs, added: D ? D.added : 0, removed: D ? D.removed : 0, inTok: D ? D.inTok : 0,
-    cost: D ? D.cost.reduce((a, r) => a + r[1], 0) : 0, prs: D ? D.prs : 0, work: D ? Math.round(D.workMins / 60) : 0, apps: c ? c.apps.length : 0,
+    cost: D && D.cost ? D.cost.reduce((a, r) => a + r[1], 0) : 0, prs: D ? D.prs : 0, work: D ? Math.round(D.workMins / 60) : 0, apps: c ? c.apps.length : 0,
     grid: Object.fromEntries(Object.entries(R.byDay).map(([k, a]) => [k, Math.max(1, Math.ceil(a.length / max * 4))])), sFrom: R.streak.from || "", sTo: R.streak.to || ""
   };
 }
@@ -840,7 +840,7 @@ function buildSlides(R) {
       add("work", "c-tomato", ["rays", "dots"], 2, `<p class="k in">${te("s_work_k")}</p><div class="big huge"><span data-count="${Math.round(D.workMins / 60)}">0</span></div><div class="unit in" style="--d:.2">${te("work_u")}</div>
         <div class="stks">${[D.thinkMins >= 60 ? t("think", { n: fmt(Math.round(D.thinkMins / 60)) }) : "", D.longestTurn >= 2 ? t("longest_turn", { n: fmt(D.longestTurn) }) : "", eff ? t("effort_top", { e: eff }) : "", D.inTok >= 1e6 ? t("tok_read", { n: short(D.inTok) }) : ""].filter(Boolean).map((x, i) => stk(x, (0.8 + i * 0.12).toFixed(2), i === 3 ? "dark" : "")).join("")}</div>`);
     }
-    const cost = D ? D.cost.reduce((a, r) => a + r[1], 0) : 0;
+    const cost = D && D.cost ? D.cost.reduce((a, r) => a + r[1], 0) : 0;
     if (cost >= 1) add("cost", "c-lime", ["dots", "marq:$"], 2, `<p class="k in">${te("s_cost_k")}</p><div class="big huge money" style="--len:${usd(Math.round(cost)).length}">$<span data-count="${Math.round(cost)}">0</span></div><div class="unit in" style="--d:.2">${te("cost_u")}</div>
       <div class="stks">${D.cost.slice(0, 3).map(([m, v], i) => stk(`${m.replace(/^claude-/, "").replace(/-\d{8}$/, "")} · ${usd(v)}`, (0.8 + i * 0.12).toFixed(2), i ? "" : "dark")).join("")}</div>
       <p class="small in" style="--d:1.1">${te("cost_note")}</p>`);
@@ -1994,7 +1994,8 @@ function demoData() {
   for (let i = 0; i < 96; i++) { const d = new Date(y, 3 + Math.floor(rnd() * 8), 1 + Math.floor(rnd() * 28), pick([10, 11, 15, 22, 23, 1, 3]), Math.floor(rnd() * 60)); while (d > now) d.setDate(d.getDate() - 30); sessions.push({ d, prompts: 2 + Math.floor(rnd() * 20), tools: Math.floor(rnd() * 160), mins: 4 + Math.floor(rnd() * 80), src: "t" }); }
   Object.assign(sessions[3], { tools: 631, mins: 42 });
   return [{ name: "Sam", items, wordsByYear: { [y]: words } }, { sessions, byYear: {}, all: { tools: [["Bash", 2140], ["Edit", 1722], ["Read", 1490], ["Grep", 610], ["Browser", 322]], models: [["claude-opus-5-5", 9], ["claude-sonnet-5-5", 5], ["claude-haiku-5-5", 2]], outTok: 6400000, projects: 14 }, daily: {}, first: `${y - 1}-06-14`,
-    detail: { from: `${y}-11-10`, to: `${y}-12-10`, autopilot: 214, subagents: 87, planMode: 12, interrupts: 41, compactions: 19, commands: [["git status", 812], ["grep", 655], ["go test", 344], ["npm run", 201], ["docker build", 77]] } }];
+    detail: { from: `${y}-11-10`, to: `${y}-12-10`, autopilot: 214, subagents: 87, planMode: 12, interrupts: 41, compactions: 19, commands: [["git status", 812], ["grep", 655], ["go test", 344], ["npm run", 201], ["docker build", 77]],
+      cost: apiCost([["claude-opus-5-5", [4e4, 9e6, 3e7, 1.6e9, 4.6e6]], ["claude-sonnet-5-5", [2e4, 4e6, 8e6, 4e8, 1.5e6]], ["claude-haiku-5-5", [5e3, 1e6, 0, 5e7, 3e5]]]) } }];
 
 }
 const demoResult = () => { const [c, k] = demoData(); return analyze(c, k, true); };
