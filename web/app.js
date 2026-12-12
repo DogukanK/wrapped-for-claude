@@ -59,7 +59,7 @@ const T = {
     s_intro_k: "{name}, ready?", s_intro_h: "Your {year} with Claude.", s_intro_s: "Tap to continue · hold to pause", hey: "Hey",
     s_total_k: "This year you came to Claude", times: "times",
     s_cal_k: "Your calendar", s_cal_h: "{month} was your peak.", gap: "Longest break: {n} days",
-    s_busy_k: "Your busiest day", streak: "Best streak: {n} days", session: "Claude Code session", untitled: "Untitled chat",
+    s_busy_k: "Your busiest day", busy_code: "{n} sessions that day", busy_chat: "{n} chats that day", busy_mix: "{n} chats and sessions that day", streak: "Best streak: {n} days", session: "Claude Code session", untitled: "Untitled chat",
     s_clock_k: "Your hours", s_clock_h: "{dow}s, around {h}:00.", s_clock_peak: "peak hours", night: "Past midnight ×{n}", latest: "Latest: {t}", nonight: "Never past midnight",
     s_cat_k: "What you talked about",
     s_long_k: "Your longest chat", msgs_u: "messages",
@@ -203,7 +203,7 @@ const T = {
     s_intro_k: "{name}, hazır mısın?", s_intro_h: "Claude'la bir yıl: {year}.", s_intro_s: "Dokun: ileri · basılı tut: duraklat", hey: "Hey",
     s_total_k: "Bu yıl Claude'a geldin", times: "kez",
     s_cal_k: "Takvimin", s_cal_h: "Zirven {month}.", gap: "En uzun ara: {n} gün",
-    s_busy_k: "En yoğun günün", streak: "En uzun seri: {n} gün", session: "Claude Code oturumu", untitled: "İsimsiz sohbet",
+    s_busy_k: "En yoğun günün", busy_code: "O gün {n} oturum", busy_chat: "O gün {n} sohbet", busy_mix: "O gün {n} sohbet ve oturum", streak: "En uzun seri: {n} gün", session: "Claude Code oturumu", untitled: "İsimsiz sohbet",
     s_clock_k: "Saatlerin", s_clock_h: "{dow} günleri, {h}:00 civarı.", s_clock_peak: "zirve saatler", night: "Gece yarısından sonra ×{n}", latest: "En geç: {t}", nonight: "Gece yarısından sonra hiç",
     s_cat_k: "Ne konuştun",
     s_long_k: "En uzun sohbetin", msgs_u: "mesaj",
@@ -774,10 +774,10 @@ function buildSlides(R) {
     <div class="stks">${tot.map((x, i) => stk(x, (0.9 + i * 0.12).toFixed(2))).join("")}</div><p class="small in" style="--d:1.1">${te("est")}</p>`);
   add("cal", "c-ink", "dots", 1, `<p class="k in">${te("s_cal_k")}</p><h2 class="kin">${te("s_cal_h", { month: L().monl[R.topMonth] })}</h2>${calGrid(R)}${monthBars(R)}
     <div class="stks">${R.streak.len > 1 ? stk(t("streak", { n: R.streak.len }), 1.1) : ""}${R.gap >= 3 ? stk(t("gap", { n: R.gap }), 1.2) : ""}${R.first ? stk(t("since", { d: dateLabel(R.first) + (+R.first.slice(0, 4) < R.year ? " " + R.first.slice(0, 4) : "") }), 1.3, "dark") : ""}</div>`);
-  const bd = R.byDay[R.busiest], bdTop = [...bd.filter(e => e.kind === "chat"), ...bd.filter(e => e.kind !== "chat" && !e.noHour)].slice(0, 4).sort((a, b) => a.d - b.d);
+  const bd = R.byDay[R.busiest], bdTop = [...bd.filter(e => e.kind === "chat"), ...bd.filter(e => e.kind !== "chat" && !e.noHour)].slice(0, 4).sort((a, b) => a.d - b.d), bdChats = bd.filter(e => e.kind === "chat").length;
   add("busy", "c-lime", "stripes", 2, `<p class="k in">${te("s_busy_k")}</p><h2 class="kin">${esc(dateLabel(R.busiest))}</h2>
-    <ul class="list">${bdTop.map((e, i) => `<li class="in" style="--d:${(0.3 + i * 0.1).toFixed(2)}"><time>${hm(e.d)}</time><span>${esc(e.kind === "code" ? t("session") : e.title || t("untitled"))}</span></li>`).join("")}</ul>
-    <div class="stks">${stk("×" + bd.length, 0.8, "dark")}</div>`);
+    <ul class="list">${bdTop.map((e, i) => `<li class="in" style="--d:${(0.3 + i * 0.1).toFixed(2)}"><time>${hm(e.d)}</time><span>${esc(e.kind === "code" ? t("session") + (e.tools ? ` · ${fmt(e.tools)} ${t("l_tools")}` : "") : e.title || t("untitled"))}</span></li>`).join("")}</ul>
+    ${bd.length > 1 ? `<div class="stks">${stk(t(bdChats === bd.length ? "busy_chat" : bdChats ? "busy_mix" : "busy_code", { n: fmt(bd.length) }), 0.8, "dark")}</div>` : ""}`);
   add("clock", "c-cobalt", "orbit", 1, `<p class="k in">${te("s_clock_k")}</p><h2 class="kin">${te("s_clock_h", { dow: L().dows[R.topDow], h: pad(R.peak) })}</h2>${clock(R)}
     <div class="stks">${stk(t(R.owl ? "owl" : "lark"), 1.1, "dark")}${stk(t(R.weekendPerson ? "wkend" : "wkday"), 1.2)}${R.night.length ? stk(t("night", { n: R.night.length }), 1.3) + stk(t("latest", { t: hm(R.latest.d) }), 1.4) : ""}</div>`);
 
