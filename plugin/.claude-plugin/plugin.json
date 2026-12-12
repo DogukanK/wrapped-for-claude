@@ -1,18 +1,24 @@
 {
   "name": "wrapped",
   "displayName": "Wrapped for Claude",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Your year with Claude and Claude Code as a tap-through story. Reads Claude Code on this computer and opens the story in your browser.",
   "author": {
     "name": "Dogukan Kurnaz"
   },
   "homepage": "https://wrapped.kurnaz.dev",
   "repository": "https://github.com/DogukanK/wrapped-for-claude",
+  "supportUrl": "https://github.com/DogukanK/wrapped-for-claude/issues",
+  "documentationUrl": "https://github.com/DogukanK/wrapped-for-claude#readme",
+  "privacyPolicyUrl": "https://wrapped.kurnaz.dev/privacy.html",
   "license": "MIT",
   "keywords": [
     "wrapped",
     "year-in-review",
     "stats",
-    "claude-code"
+    "claude-code",
+    "analytics",
+    "streaks",
+    "usage"
   ]
 }
