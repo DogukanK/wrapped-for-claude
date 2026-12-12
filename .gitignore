@@ -48,6 +48,7 @@ screenshots/
 !/docs/*.gif
 !/docs/*.mp4
 !/plugin/.claude-plugin/icon.png
+!/plugin-directory/.claude-plugin/icon.png
 
 # Local tooling
 .claude/
