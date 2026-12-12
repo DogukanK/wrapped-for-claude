@@ -34,7 +34,7 @@ const T = {
     send_pc: "Send command to my computer", show_commands: "Show commands", send_subj: "Wrapped for Claude: run this on your computer", send_body: "Open a terminal on your computer and paste:",
     make_h: "Make yours", make_p: "Start with Claude Code. You can add your chats anytime.",
     chat_only: "Make a Wrapped from Claude chats", chat_add: "Add Claude chats",
-    chat_p: "Request an export from Claude. Open the link in the email, then add the conversation ZIP files or the manifest JSON here.", chat_btn: "Open Claude export settings",
+    chat_p: "Request an export from Claude. The email gives you a manifest file: drop it here and a button to download your chats appears.", chat_btn: "Open Claude export settings",
     drop_h: "Drop your Claude export here", drop_p: "ZIP or JSON", drop_h_mob: "Choose ZIP or JSON",
     keep_note: "Remembered in this browser only.", forget: "Forget my data", forgot: "Forgotten.",
     half_cc: "Your Claude Code story is ready. Add chats anytime.", half_chat: "Your chat story is ready. Add Claude Code anytime.", add_btn: "Add",
@@ -55,7 +55,7 @@ const T = {
     privacy: "Privacy", foot: "A fan project. Not affiliated with or endorsed by Anthropic or Spotify. Claude is a trademark of Anthropic.",
     src_chat: "Chats", src_code: "Claude Code", n_chats: "{n} chats", n_sessions: "{n} sessions", n_days: "{n} days", n_msgs: "{n} messages", n_words: "{n} words",
     reading: "Reading {f}…", unzip: "Unzipping… {p}%",
-    export_manifest: "Download your conversation files", export_parts: "Open each link while signed in to Claude, then select all the ZIP files here together.", export_no_parts: "This manifest has no Claude conversation download links.",
+    export_manifest: "Download your chats", export_parts: "Claude packs your chats into a ZIP. Download it while signed in to Claude, then add it here.", export_add: "Add the ZIP", export_no_parts: "This manifest has no Claude conversation download links.",
     range_h: "Data coverage", range_cc: "Claude Code activity", range_details: "Detailed Code sessions", range_chat: "Claude chats", range_no_details: "No detailed sessions found",
     e_zip: "No conversations.json found in that zip.", e_json: "That file is not valid JSON.", e_unknown: "Could not recognise {f}.", e_empty: "No chats or sessions found in those files.",
     e_link: "That link is damaged. Run the command again.", e_old: "This browser cannot open that link. Update it, or run the command with --offline.",
@@ -183,7 +183,7 @@ const T = {
     send_pc: "Komutu bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude: bunu bilgisayarında çalıştır", send_body: "Bilgisayarında bir terminal aç ve yapıştır:",
     make_h: "Seninkini çıkar", make_p: "Claude Code ile hemen başla. Sohbetlerini istediğin zaman ekleyebilirsin.",
     chat_only: "Claude sohbetlerinden Wrapped çıkar", chat_add: "Claude sohbetlerini ekle",
-    chat_p: "Claude’dan verilerini dışa aktarmasını iste. E-postadaki bağlantıyı açıp sohbet ZIP’lerini veya manifest JSON dosyasını buraya ekle.", chat_btn: "Claude export ayarlarını aç",
+    chat_p: "Claude’dan verilerini dışa aktarmasını iste. E-postadan bir manifest dosyası iner: buraya bırakınca sohbetlerini indirme butonu çıkar.", chat_btn: "Claude export ayarlarını aç",
     drop_h: "Claude export’unu buraya bırak", drop_p: "ZIP veya JSON", drop_h_mob: "ZIP veya JSON seç",
     keep_note: "Sadece bu tarayıcıda hatırlanıyor.", forget: "Verilerimi unut", forgot: "Unutuldu.",
     half_cc: "Claude Code hikâyen hazır. Sohbetlerini istediğin zaman ekleyebilirsin.", half_chat: "Sohbet hikâyen hazır. Claude Code’u istediğin zaman ekleyebilirsin.", add_btn: "Ekle",
@@ -204,7 +204,7 @@ const T = {
     privacy: "Gizlilik", foot: "Bir hayran projesi. Anthropic ya da Spotify ile bağlantılı değildir, onlar tarafından desteklenmez. Claude, Anthropic'in markasıdır.",
     src_chat: "Sohbetler", src_code: "Claude Code", n_chats: "{n} sohbet", n_sessions: "{n} oturum", n_days: "{n} gün", n_msgs: "{n} mesaj", n_words: "{n} kelime",
     reading: "{f} okunuyor…", unzip: "Zip açılıyor… %{p}",
-    export_manifest: "Sohbet dosyalarını indir", export_parts: "Claude hesabın açıkken her bağlantıyı aç. Ardından tüm sohbet ZIP’lerini burada birlikte seç.", export_no_parts: "Bu manifestte Claude sohbetlerini indirmek için bağlantı bulunamadı.",
+    export_manifest: "Sohbetlerini indir", export_parts: "Claude sohbetlerini bir ZIP’e koyuyor. Claude hesabın açıkken indir, sonra buraya ekle.", export_add: "ZIP’i ekle", export_no_parts: "Bu manifestte Claude sohbetlerini indirmek için bağlantı bulunamadı.",
     range_h: "Veri kapsamı", range_cc: "Claude Code aktivitesi", range_details: "Ayrıntılı Code oturumları", range_chat: "Claude sohbetleri", range_no_details: "Ayrıntılı oturum bulunamadı",
     e_zip: "Bu zip'te conversations.json yok.", e_json: "Bu dosya geçerli bir JSON değil.", e_unknown: "{f} tanınamadı.", e_empty: "Bu dosyalarda sohbet ya da oturum bulunamadı.",
     e_link: "Bu link bozuk. Komutu yeniden çalıştır.", e_old: "Bu tarayıcı o linki açamıyor. Tarayıcını güncelle ya da komutu --offline ile çalıştır.",
@@ -1832,14 +1832,18 @@ function conversationLinks(data) {
 }
 function showExportLinks(links) {
   const box = $("export-parts"), list = $("export-part-links");
+  const add = $("export-add");
+  add.className = "btn alt";
   list.replaceChildren(...links.map(({ url, name }, i) => {
-    const li = document.createElement("li"), link = document.createElement("a");
+    const link = document.createElement("a");
+    link.className = "btn lime";
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = name || `conversations-${i + 1}.zip`;
-    li.append(link);
-    return li;
+    link.textContent = "↓ " + (name || `conversations-${i + 1}.zip`);
+    // Once a download starts, adding the file becomes the next thing to press.
+    link.addEventListener("click", () => { link.className = "btn alt"; add.className = "btn lime"; });
+    return link;
   }));
   box.hidden = !links.length;
   if (links.length) box.focus();

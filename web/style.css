@@ -209,9 +209,9 @@
 .cmpbox{display:flex;gap:8px;margin-top:10px}.cmpbox input{flex:1;min-width:0}
 
 .export-parts{padding:14px;border:1px solid rgb(255 255 255/.38);border-radius:14px}
-.export-parts p,.export-parts ul{margin:8px 0 0}
-.export-parts ul{padding-inline-start:20px}
-.export-parts a{display:inline-block;padding:6px 0;overflow-wrap:anywhere}
+.export-parts p{margin:8px 0 0}
+.export-parts>.row{margin-top:12px}
+.export-parts .btn{cursor:pointer;overflow-wrap:anywhere}
 .result-coverage{width:min(100%,560px);margin:16px auto 0;padding:12px 14px;border:1px solid rgb(255 255 255/.24);border-radius:14px;background:rgb(0 0 0/.25);text-align:left}
 .result-coverage h3{font:700 14px Inter,sans-serif;margin:0 0 8px}
 .result-coverage dl,.result-coverage dd{margin:0}
