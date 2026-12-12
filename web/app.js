@@ -56,7 +56,7 @@ const T = {
     range_h: "Data coverage", range_cc: "Claude Code activity", range_details: "Detailed Code sessions", range_chat: "Claude chats", range_no_details: "No detailed sessions found",
     e_zip: "No conversations.json found in that zip.", e_json: "That file is not valid JSON.", e_unknown: "Could not recognise {f}.", e_empty: "No chats or sessions found in those files.",
     e_link: "That link is damaged. Run the command again.", e_old: "This browser cannot open that link. Update it, or run the command with --offline.",
-    demo_tag: "Demo data", seal: "Wrapped for Claude · {year}",
+    seal: "Wrapped for Claude · {year}",
     s_intro_k: "{name}, ready?", s_intro_h: "Your {year} with Claude.", s_intro_s: "Tap to continue · hold to pause", hey: "Hey",
     s_total_k: "This year you came to Claude", times: "times",
     s_cal_k: "Your calendar", s_cal_h: "{month} was your peak.", gap: "Longest break: {n} days",
@@ -202,7 +202,7 @@ const T = {
     range_h: "Veri kapsamı", range_cc: "Claude Code aktivitesi", range_details: "Ayrıntılı Code oturumları", range_chat: "Claude sohbetleri", range_no_details: "Ayrıntılı oturum bulunamadı",
     e_zip: "Bu zip'te conversations.json yok.", e_json: "Bu dosya geçerli bir JSON değil.", e_unknown: "{f} tanınamadı.", e_empty: "Bu dosyalarda sohbet ya da oturum bulunamadı.",
     e_link: "Bu link bozuk. Komutu yeniden çalıştır.", e_old: "Bu tarayıcı o linki açamıyor. Tarayıcını güncelle ya da komutu --offline ile çalıştır.",
-    demo_tag: "Demo verisi", seal: "Wrapped for Claude · {year}",
+    seal: "Wrapped for Claude · {year}",
     s_intro_k: "{name}, hazır mısın?", s_intro_h: "Claude'la bir yıl: {year}.", s_intro_s: "Dokun: ileri · basılı tut: duraklat", hey: "Hey",
     s_total_k: "Bu yıl Claude'a geldin", times: "kez",
     s_cal_k: "Takvimin", s_cal_h: "Zirven {month}.", gap: "En uzun ara: {n} gün",
@@ -771,7 +771,7 @@ function buildSlides(R) {
 
   // 1. Your year
   add("intro", "c-ink", ["blobs", "marq:" + R.year], 0, `${W.seal(t("seal", { year: R.year }), "’" + String(R.year).slice(2))}<p class="k in">${te("s_intro_k", { name })}</p><h1 class="big kin">${te("s_intro_h", { year: R.year })}</h1>
-    ${R.demo ? `<div class="stks">${stk(t("demo_tag"), 0.6)}</div>` : ""}<p class="small in" style="--d:.9">${te("s_intro_s")}</p>`);
+    <p class="small in" style="--d:.9">${te("s_intro_s")}</p>`);
   src = t("src_year", { s: pieces, year: R.year });
   const tot = [];
   if (R.chats) tot.push(t("n_chats", { n: fmt(R.chats) }));
@@ -1956,12 +1956,12 @@ if (LOCAL && !PEEK) {
 function demoData() {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
-  const y = new Date().getFullYear(), titles = [["Fix the flaky integration test", "code"], ["Why is my Docker build slow", "code"], ["Draft a reply to the landlord", "write"], ["Weekend trip to Lisbon", "life"], ["Explain CRDTs like I am five", "learn"], ["Quarterly numbers pivot", "data"], ["Router keeps dropping wifi", "pc"], ["Review my cover letter", "write"], ["Refactor the auth module", "code"], ["hello", "hello"], ["Threat model for the upload endpoint", "sec"]];
+  const now = new Date(), y = now.getFullYear(), titles = [["Fix the flaky integration test", "code"], ["Why is my Docker build slow", "code"], ["Draft a reply to the landlord", "write"], ["Weekend trip to Lisbon", "life"], ["Explain CRDTs like I am five", "learn"], ["Quarterly numbers pivot", "data"], ["Router keeps dropping wifi", "pc"], ["Review my cover letter", "write"], ["Refactor the auth module", "code"], ["hello", "hello"], ["Threat model for the upload endpoint", "sec"]];
   const items = [], words = new Map([["deploy", 212], ["actually", 187], ["refactor", 150], ["simpler", 131], ["tests", 120], ["again", 98], ["shorter", 77], ["rename", 61], ["ship", 55]]);
-  for (let i = 0; i < 412; i++) { const [title, cat] = pick(titles), m = Math.min(11, Math.floor(rnd() * rnd() * 4 + rnd() * 9)), h = pick([9, 10, 10, 11, 14, 15, 16, 21, 22, 22, 23, 23, 0, 1, 2, 3]), n = 2 + Math.floor(rnd() * rnd() * 90); const wd = Math.ceil(n / 2) * (8 + Math.floor(rnd() * 30)); items.push({ d: new Date(y, m, 1 + Math.floor(rnd() * 28), h, Math.floor(rnd() * 60)), title, cat, n, hm: Math.ceil(n / 2), words: wd, aw: wd * 6, art: rnd() < 0.15 ? 1 : 0, thanks: 0, please: 0, fixes: 0 }); }
+  for (let i = 0; i < 412; i++) { const [title, cat] = pick(titles), m = Math.min(11, Math.floor(rnd() * rnd() * 4 + rnd() * 9)), h = pick([9, 10, 10, 11, 14, 15, 16, 21, 22, 22, 23, 23, 0, 1, 2, 3]), n = 2 + Math.floor(rnd() * rnd() * 90); const wd = Math.ceil(n / 2) * (8 + Math.floor(rnd() * 30)); const d = new Date(y, m, 1 + Math.floor(rnd() * 28), h, Math.floor(rnd() * 60)); while (d > now) d.setDate(d.getDate() - 30); items.push({ d, title, cat, n, hm: Math.ceil(n / 2), words: wd, aw: wd * 6, art: rnd() < 0.15 ? 1 : 0, thanks: 0, please: 0, fixes: 0 }); }
   Object.assign(items[5], { n: 184, title: "Refactor the auth module", thanks: 212, please: 48, fixes: 37 });
   const sessions = [];
-  for (let i = 0; i < 96; i++) sessions.push({ d: new Date(y, 3 + Math.floor(rnd() * 8), 1 + Math.floor(rnd() * 28), pick([10, 11, 15, 22, 23, 1, 3]), Math.floor(rnd() * 60)), prompts: 2 + Math.floor(rnd() * 20), tools: Math.floor(rnd() * 160), mins: 4 + Math.floor(rnd() * 80), src: "t" });
+  for (let i = 0; i < 96; i++) { const d = new Date(y, 3 + Math.floor(rnd() * 8), 1 + Math.floor(rnd() * 28), pick([10, 11, 15, 22, 23, 1, 3]), Math.floor(rnd() * 60)); while (d > now) d.setDate(d.getDate() - 30); sessions.push({ d, prompts: 2 + Math.floor(rnd() * 20), tools: Math.floor(rnd() * 160), mins: 4 + Math.floor(rnd() * 80), src: "t" }); }
   Object.assign(sessions[3], { tools: 631, mins: 42 });
   return [{ name: "Sam", items, wordsByYear: { [y]: words } }, { sessions, byYear: {}, all: { tools: [["Bash", 2140], ["Edit", 1722], ["Read", 1490], ["Grep", 610], ["Browser", 322]], models: [["claude-opus-5-5", 9], ["claude-sonnet-5-5", 5], ["claude-haiku-5-5", 2]], outTok: 6400000, projects: 14 }, daily: {}, first: `${y - 1}-06-14`,
     detail: { from: `${y}-11-10`, to: `${y}-12-10`, autopilot: 214, subagents: 87, planMode: 12, interrupts: 41, compactions: 19, commands: [["git status", 812], ["grep", 655], ["go test", 344], ["npm run", 201], ["docker build", 77]] } }];
