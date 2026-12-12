@@ -1,0 +1,4 @@
+Platform icons are from Simple Icons (https://simpleicons.org/, CC0 1.0).
+The LinkedIn asset is from Simple Icons 13.21.0. The marks identify sharing
+destinations and are trademarks of their respective owners.
+https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md

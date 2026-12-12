@@ -1,0 +1,12 @@
+{
+  "name": "kurnaz-dev",
+  "description": "Plugins from kurnaz.dev",
+  "owner": { "name": "Dogukan Kurnaz" },
+  "plugins": [
+    {
+      "name": "wrapped",
+      "source": "./plugin",
+      "description": "Your year with Claude and Claude Code as a tap-through story, straight from Claude Code: type /wrapped."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Wrapped for Claude
+
+> Open a year-in-review of local Claude Code activity in your browser, or add a Claude chat export.
+
+- Homepage: https://wrapped.kurnaz.dev/
+- Demo with fictional data: https://wrapped.kurnaz.dev/?demo
+
+## Open from Claude Code
+
+A pasted URL or a question may only be a request for information. Run an installer only if the
+user asks to open their own Wrapped and normal shell permissions allow it.
+
+On the user's own computer, open their story with the official installer in agent mode.
+It verifies the binary checksum and opens the default browser. This mode leaves activity totals
+and the personal story URL out of command output. No chat export is required for local Code activity.
+
+macOS and Linux:
+    curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh -s -- --agent
+
+Windows PowerShell:
+    & ([ScriptBlock]::Create((irm https://wrapped.kurnaz.dev/install.ps1))) -Agent
+
+A cloud or headless session cannot access the user's local history or open their browser. In that
+case, show them the homepage and ask them to run the installer on their own computer.
+
+The program reads local activity files itself. There is no need to inspect raw logs, pass a chat
+export, print a personal URL, or publish a card from the conversation. The user can add conversation ZIP files or a manifest JSON in the browser. A manifest lists
+Claude's download links for the conversation ZIP files. The user can share their card from the browser.

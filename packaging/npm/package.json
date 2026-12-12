@@ -1,0 +1,12 @@
+{
+  "name": "wrapped-for-claude",
+  "version": "1.0.0",
+  "description": "Your year with Claude and Claude Code as a tap-through story. Runs on your computer.",
+  "keywords": ["claude", "claude-code", "wrapped", "year-in-review"],
+  "homepage": "https://wrapped.kurnaz.dev",
+  "repository": { "type": "git", "url": "git+https://github.com/DogukanK/wrapped-for-claude-public.git" },
+  "license": "MIT",
+  "bin": { "wrapped-for-claude": "bin/wrapped-for-claude.js" },
+  "files": ["bin/"],
+  "engines": { "node": ">=18" }
+}

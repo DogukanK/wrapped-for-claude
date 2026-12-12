@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrapped for Claude | Your Claude and Claude Code year in review</title>
+<meta name="description" content="Turn Claude chats and Claude Code activity into a year-in-review story and shareable cards. Your data is processed on your device.">
+<!--OG-->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#121212">
+<link rel="help" href="/llms.txt" type="text/plain" title="Claude Code setup">
+<link rel="stylesheet" href="/core.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="home" class="home">
+  <header class="bar">
+    <strong class="brand"><img src="/favicon.svg" alt="" width="30" height="30">Wrapped for Claude</strong>
+    <span class="row"><button id="snd" type="button" class="ghost"></button><button id="lang" type="button" class="ghost" aria-label="Language">TR</button></span>
+  </header>
+
+  <section class="load welcome" id="welcome" hidden>
+    <p class="k" data-t="welcome_k"></p>
+    <h2 id="welcome_h"></h2>
+    <p id="welcome_p"></p>
+    <div class="row"><button class="btn" type="button" data-act="replay" id="welcome_play" data-t="welcome_play"></button><button class="btn alt" type="button" data-act="add" id="welcome_add"></button></div>
+    <p class="small"><span data-t="keep_note"></span> <button class="textbtn" type="button" data-act="forget" data-t="forget"></button></p>
+  </section>
+
+  <section class="load preset" id="presetbox" hidden>
+    <h1 class="big" id="preset_h"></h1>
+    <button class="btn go" id="preset_go" type="button" data-t="preset_go"></button>
+    <p class="small" id="preset_own" data-t="preset_own"></p>
+  </section>
+
+  <section class="hero">
+    <div class="hero-text">
+      <p class="k" id="hero_k" data-t="hero_k"></p>
+      <h1 class="big" data-t="hero_h">Your year with Claude, wrapped.</h1>
+      <p class="lead" data-t="hero_p">Claude chats and Claude Code in one story, with a card to show off.</p>
+      <div class="row" id="hero-actions"><a class="btn lime" href="#paths" data-t="v_cta">Make your own</a></div>
+      <p class="count" id="count" hidden></p>
+    </div>
+    <div class="peek" id="peek">
+      <iframe id="peekf" title="Demo preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+      <button class="peek-btn" id="demo" type="button"><span data-t="demo">Watch the demo</span></button>
+    </div>
+  </section>
+
+  <section class="load lock" id="lockbox" hidden>
+    <h1 class="big" data-t="lock_h"></h1>
+    <p id="lock_p"></p>
+    <div class="cmd"><code id="lockurl"></code></div>
+    <p data-t="lock_tab"></p>
+    <p class="small" data-t="lock_rerun"></p>
+    <div class="cmd"><code id="lockcmd"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+  </section>
+
+  <section class="load" id="covbox" hidden>
+    <h2 data-t="cov_h"></h2>
+    <ul class="srcs cov" id="cov" aria-live="polite"></ul>
+  </section>
+
+  <section class="make" id="paths">
+    <header class="make-head">
+      <h2 data-t="make_h"></h2>
+      <p data-t="make_p"></p>
+    </header>
+    <div class="srcs2">
+      <article class="src src-cc">
+        <h3 data-t="path_cc_h"></h3>
+        <div class="stack desk">
+          <div class="cmd" id="cmdbox"><code id="cmd"></code><button class="ghost" id="copycmd" type="button" data-t="copy"></button></div>
+          <p class="small"><span data-t="path_cc_s"></span> <a href="/install.sh" id="instlink" target="_blank" rel="noopener" data-t="see_script"></a></p>
+        </div>
+        <div class="stack mob">
+          <p data-t="path_mob_p"></p>
+          <button class="btn lime" type="button" data-act="sendpc" data-t="send_pc"></button>
+          <details class="mobile-commands">
+            <summary data-t="show_commands"></summary>
+            <div class="stack">
+              <div class="cmd"><code id="cmdm"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="path_mob_w"></p>
+              <div class="cmd"><code id="cmdw"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+            </div>
+          </details>
+        </div>
+        <div class="stack">
+          <a class="textbtn agent-copy" href="/llms.txt" data-act="copyagent" data-t="copy_agent">Copy for Claude Code</a>
+        </div>
+      </article>
+      <details class="src src-chat" id="chat-import">
+        <summary><span id="chat-import-label"></span></summary>
+        <div class="stack">
+          <label class="drop" id="drop">
+            <input type="file" id="file" multiple accept=".zip,.json">
+            <span class="drop-h desk" data-t="drop_h"></span>
+            <span class="drop-h mob" data-t="drop_h_mob"></span>
+            <span class="small desk" data-t="drop_p"></span>
+          </label>
+          <div id="export-parts" class="export-parts" tabindex="-1" hidden>
+            <h3 data-t="export_manifest"></h3>
+            <p class="small" data-t="export_parts"></p>
+            <ul id="export-part-links"></ul>
+          </div>
+          <p class="small" data-t="chat_p"></p>
+          <a class="btn" id="exportbtn" href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener" data-t="chat_btn"></a>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="status" id="status" hidden>
+    <ul class="srcs" id="srcs" aria-live="polite"></ul>
+    <p id="msg" class="msg" aria-live="polite"></p>
+    <button class="btn lime go" id="go" type="button" hidden data-t="go"></button>
+    <p class="small" id="half"></p>
+    <p class="small" id="kept" hidden><span data-t="keep_note"></span> <button class="textbtn" type="button" data-act="forget" data-t="forget"></button></p>
+  </section>
+
+  <section class="priv" id="priv">
+    <h2 data-t="priv_h"></h2>
+    <p data-t="priv_p"></p>
+  </section>
+  <section class="faq" id="faqbox">
+    <h2 data-t="faq_h"></h2>
+    <div id="faq"></div>
+  </section>
+  <footer class="foot small" data-t="foot"></footer>
+</main>
+<main id="shared" class="home" hidden></main>
+<script src="/jszip.min.js"></script>
+<script src="/core.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

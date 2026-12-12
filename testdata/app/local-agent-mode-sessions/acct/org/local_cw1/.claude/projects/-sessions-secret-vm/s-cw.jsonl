@@ -1,0 +1,3 @@
+{"type":"user","uuid":"cw-u1","sessionId":"s-cw","timestamp":"2026-01-04T04:13:20Z","entrypoint":"local-agent","cwd":"/sessions/secret-vm","message":{"role":"user","content":"secret cowork ask"}}
+{"type":"assistant","uuid":"cw-a1","sessionId":"s-cw","timestamp":"2026-01-04T04:14:00Z","entrypoint":"local-agent","effort":"high","message":{"id":"cw-m1","model":"claude-opus-5-5","usage":{"input_tokens":3,"output_tokens":30},"content":[{"type":"tool_use","name":"Write","input":{}}]}}
+{"type":"user","uuid":"cw-u2","sessionId":"s-cw","timestamp":"2026-01-04T04:14:10Z","toolUseResult":{"type":"create","filePath":"/sessions/secret-vm/out.md","content":"# a\nb","structuredPatch":[]},"message":{"role":"user","content":[{"type":"tool_result","content":"ok"}]}}

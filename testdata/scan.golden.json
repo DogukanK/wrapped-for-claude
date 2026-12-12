@@ -1,0 +1,144 @@
+{
+  "kind": "claude-code-wrapped",
+  "v": 2,
+  "sessions": [
+    {
+      "start": "2026-01-01T00:00",
+      "prompts": 2,
+      "tools": 0,
+      "mins": 5,
+      "src": "h"
+    },
+    {
+      "start": "2026-01-02T00:00",
+      "prompts": 3,
+      "tools": 5,
+      "mins": 4,
+      "src": "t",
+      "app": "c"
+    },
+    {
+      "start": "2026-01-03T00:26",
+      "prompts": 6,
+      "tools": 0,
+      "mins": 6,
+      "src": "d",
+      "app": "d"
+    },
+    {
+      "start": "2026-01-04T04:13",
+      "prompts": 1,
+      "tools": 1,
+      "mins": 1,
+      "src": "t",
+      "app": "w"
+    }
+  ],
+  "tools": {
+    "Agent": 1,
+    "Bash": 2,
+    "Browser": 1,
+    "Edit": 1,
+    "Write": 1
+  },
+  "models": {
+    "claude-opus-5-5": 5
+  },
+  "outTok": 227,
+  "projects": 2,
+  "daily": {
+    "2026-01-01": {
+      "msgs": 5,
+      "sessions": 1,
+      "tools": 2
+    }
+  },
+  "first": "2025-07-23",
+  "detail": {
+    "from": "2026-01-02",
+    "to": "2026-01-04",
+    "autopilot": 4,
+    "subagents": 1,
+    "planMode": 1,
+    "interrupts": 1,
+    "compactions": 1,
+    "commands": {
+      "git log": 1,
+      "git status": 1,
+      "go test": 1,
+      "python3": 1,
+      "tail": 1
+    },
+    "workMins": 1,
+    "longestTurn": 1,
+    "thinkMins": 1,
+    "inTok": 1218,
+    "added": 7,
+    "removed": 1,
+    "files": 2,
+    "prs": 1,
+    "images": 1,
+    "searches": 2,
+    "effort": {
+      "high": 1,
+      "xhigh": 1
+    }
+  },
+  "extras": {
+    "startups": 42,
+    "queued": 9,
+    "skills": 2,
+    "skillRuns": 5,
+    "plugins": 1,
+    "routines": 2,
+    "desktop": 2,
+    "turns": 10,
+    "sides": 1,
+    "cowork": 1,
+    "buddy": "Prickle",
+    "buddyDay": "2026-04-08"
+  },
+  "coverage": [
+    {
+      "id": "stats",
+      "n": 1,
+      "from": "2026-01-01",
+      "to": "2026-01-01",
+      "status": "ok"
+    },
+    {
+      "id": "history",
+      "n": 3,
+      "from": "2026-01-01",
+      "to": "2026-01-02",
+      "status": "ok"
+    },
+    {
+      "id": "transcripts",
+      "n": 1,
+      "from": "2026-01-02",
+      "to": "2026-01-02",
+      "status": "ok"
+    },
+    {
+      "id": "config",
+      "n": 42,
+      "from": "2025-07-23",
+      "status": "ok"
+    },
+    {
+      "id": "desktop",
+      "n": 2,
+      "from": "2026-01-02",
+      "to": "2026-01-03",
+      "status": "ok"
+    },
+    {
+      "id": "cowork",
+      "n": 1,
+      "from": "2026-01-04",
+      "to": "2026-01-04",
+      "status": "ok"
+    }
+  ]
+}

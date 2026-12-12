@@ -1,0 +1,55 @@
+# Build output
+/wrapped
+/claude-wrapped
+dist/
+
+# Deployment: server configs, VPS hostnames, IPs, Tailscale names, SSH details. Never committed.
+deploy/
+.env*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+ssh_config
+known_hosts
+inventory*
+
+# Share-link databases and logs
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# Personal data: presets, real exports and summaries, screenshots
+preset.js
+preset_body.js
+**/preset.js
+**/preset_body.js
+claude-code-wrapped*.json
+conversations.json
+data-*.zip
+*export*.zip
+*.png
+!/web/social-preview.png
+!/web/social/*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mov
+*.mp4
+screenshots/
+# Project artwork (sample data only)
+!/web/icon-*.png
+!/web/apple-touch-icon.png
+!/docs/*.png
+!/docs/*.gif
+!/docs/*.mp4
+!/plugin/.claude-plugin/icon.png
+
+# Local tooling
+.claude/
+!/testdata/app/local-agent-mode-sessions/acct/org/local_cw1/.claude/
+.DS_Store

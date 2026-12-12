@@ -1,0 +1,6 @@
+{"numStartups":42,"promptQueueUseCount":9,"firstStartTime":"2025-11-03T10:00:00.000Z","claudeCodeFirstTokenDate":"2025-07-23T08:17:11.935924Z",
+ "oauthAccount":{"emailAddress":"secret@example.com"},"userID":"secret-user-id",
+ "skillUsage":{"secret-skill":{"usageCount":3,"lastUsedAt":1},"other:skill":{"usageCount":2,"lastUsedAt":1},"unused":{"usageCount":0}},
+ "pluginUsage":{"secret-plugin@market":{"usageCount":5}},
+ "companion":{"name":"Prickle","personality":"secret personality text","hatchedAt":1775677460829},
+ "projects":{"/tmp/demo":{"lastCost":12.5}}}
