@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy | Wrapped for Claude</title>
+<meta name="description" content="What Wrapped for Claude reads, what it sends, what the site stores and for how long.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#121212">
+<style>
+  body{margin:0;background:#121212;color:#f4f1ea;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+  h1{font-size:2rem;line-height:1.2;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:36px 0 8px;color:#d4ff3a}
+  a{color:#d4ff3a}
+  code{font-size:.92em;background:rgb(255 255 255/.08);padding:1px 5px;border-radius:4px}
+  .muted{color:rgb(244 241 234/.65)}
+  li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← Wrapped for Claude</a></p>
+<h1>Privacy</h1>
+<p class="muted">Last updated: 12 December 2026</p>
+
+<p>Wrapped for Claude is an unofficial fan project run by Dogukan Kurnaz. It is not affiliated with Anthropic.
+It covers this site (wrapped.kurnaz.dev), the <code>wrapped</code> program, its install scripts, the npm
+launcher and the Claude Code plugin. The source is public:
+<a href="https://github.com/DogukanK/wrapped-for-claude">github.com/DogukanK/wrapped-for-claude</a>.</p>
+
+<h2>On your computer</h2>
+<p>The program and the <code>/wrapped</code> plugin read Claude Code's files on your computer (the list is in the
+<a href="https://github.com/DogukanK/wrapped-for-claude#data-sources">README</a>) and add them up into totals
+there. Chat text, prompts, file paths, tool arguments and project names are never sent anywhere. The totals
+reach the story page in the part of the link after <code>#</code>, which browsers do not send to any server,
+and the page keeps them in your browser's local storage. Your claude.ai export is read in your browser and is
+never uploaded. With <code>--offline</code> the page itself is served from your computer too.</p>
+
+<h2>Downloads</h2>
+<p>The install scripts, the npm launcher and the plugin download the program from
+<code>wrapped.kurnaz.dev/dl/</code> and check it against published checksums. That is an ordinary web request:
+the server sees the request, not anything about your Claude use.</p>
+
+<h2>Share links (only if you create one)</h2>
+<p>When you choose to create a share link, the site stores a card with: the optional display name you type,
+language, year, aggregate counts (chats, messages, words, active days, streak, sessions, prompts, tool calls
+and similar totals), level, class, badge ids, a 24-number shape of your activity by hour of day, the creation
+time and a hash of the link's delete token. Nothing else. Anyone with the link can see the card and its image.
+Published cards also feed anonymous comparisons such as "more active than X%" and the public count of wraps.</p>
+<p>Cards are kept until you delete them with the delete token your browser keeps. If you lost it, open an issue
+with the link and it will be removed.</p>
+
+<h2>Phone links</h2>
+<p>A phone link (<code>p</code> or <code>--phone</code>) encrypts the summary on your computer with a fresh key
+that only the link holds. The site stores the encrypted bytes, which it cannot read, and deletes them after
+24 hours.</p>
+
+<h2>Analytics</h2>
+<p>Pages on wrapped.kurnaz.dev count page views with Vercel Web Analytics and Speed Insights, Google Analytics 4
+and PostHog (EU). They receive the page address without the part after <code>#</code>, so they never get your
+totals or keys. There is no autocapture, no session recording and no advertising. Google Analytics and PostHog
+may set cookies or local storage identifiers; you can block them with any content blocker and the site works
+the same. Phone-link pages and the page the program serves from your computer load no analytics. See the
+privacy policies of <a href="https://vercel.com/legal/privacy-policy">Vercel</a>,
+<a href="https://policies.google.com/privacy">Google</a> and <a href="https://posthog.com/privacy">PostHog</a>.</p>
+
+<h2>Hosting and logs</h2>
+<p>The site runs on Vercel, with cards and phone links in Upstash Redis. Your IP address is used in memory to
+rate-limit link creation and is not stored with any card. Vercel keeps standard request logs under its own
+policy.</p>
+
+<h2>What is never done</h2>
+<ul>
+  <li>No accounts, no sign-in, no email collection.</li>
+  <li>No sale or sharing of data with anyone beyond the services named above.</li>
+  <li>The site is not directed at children.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Questions or deletion requests: open an
+<a href="https://github.com/DogukanK/wrapped-for-claude/issues">issue</a>. Security problems: report them
+privately through <a href="https://github.com/DogukanK/wrapped-for-claude/security/advisories/new">GitHub</a>.
+Changes to this page are visible in the repository history.</p>
+</main>
+</body>
+</html>

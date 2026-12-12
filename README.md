@@ -120,6 +120,8 @@ Flags: `-claude-dir` (default `$CLAUDE_CONFIG_DIR` or `~/.claude`), `-app-dir` (
   `wrapped local` serves load no analytics, and a self-hosted server loads none unless you set the `WRAPPED_*`
   analytics variables.
 
+The full [privacy policy](https://wrapped.kurnaz.dev/privacy.html) covers the site, the program and the plugin.
+
 The browser bundles JSZip and pako. Their notices are included with the [third-party licenses](web/licenses/).
 
 ## Data sources

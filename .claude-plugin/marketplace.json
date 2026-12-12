@@ -7,7 +7,7 @@
       "name": "wrapped",
       "source": "./plugin",
       "description": "Your year with Claude and Claude Code as a tap-through story. Reads Claude Code on this computer and opens the story in your browser.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": { "name": "Dogukan Kurnaz" },
       "homepage": "https://wrapped.kurnaz.dev",
       "repository": "https://github.com/DogukanK/wrapped-for-claude",
