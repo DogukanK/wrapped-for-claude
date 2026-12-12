@@ -16,7 +16,8 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test -mod=vendor ./...
-      # Same targets and flags as Dockerfile.vercel, so release assets match what /dl serves.
+      # Same targets and flags as Dockerfile.vercel. These carry the version and git stamp; /dl builds say "dev",
+      # so their SHA256SUMS differ from this release's by design.
       - name: Build
         env:
           CGO_ENABLED: "0"
