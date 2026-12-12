@@ -80,8 +80,13 @@ Flags: `-claude-dir` (default `$CLAUDE_CONFIG_DIR` or `~/.claude`), `-app-dir` (
   which re-checks it the same way. The page itself never talks to another origin.
 - **Every link has a delete token**, kept in your browser, that removes the card from the server. After publishing from the local app, open “Keep access to delete this link” so the public site can remember the token in the same browser.
 - Share buttons open X, LinkedIn, Reddit, Threads, Bluesky, WhatsApp or Telegram only when you click one; the
-  link is created at that moment. Saving or copying the card image uploads nothing. No analytics, no third-party
-  scripts; fonts and the zip reader are served from this binary.
+  link is created at that moment. Saving or copying the card image uploads nothing. Fonts and the zip reader are
+  served from this binary.
+- **Analytics on the public site only.** wrapped.kurnaz.dev counts page views with Vercel Web Analytics, Speed
+  Insights, Google Analytics and PostHog. They get the page address without the part after `#`, so they never get
+  your totals or tokens. There is no autocapture and no session recording. Phone-link pages (`/o/…`) and the page
+  `wrapped local` serves load no analytics, and a self-hosted server loads none unless you set the `WRAPPED_*`
+  analytics variables.
 
 The browser bundles JSZip and pako. Their notices are included with the [third-party licenses](web/licenses/).
 
@@ -133,8 +138,13 @@ origin, needed for correct share links behind a proxy), optional `-legacy-url` (
 installers while redirecting the old homepage), `-trust-proxy` (default true: X-Forwarded-For only from
 loopback or private peers), `-dl` (a folder with `wrapped-darwin-arm64`, `wrapped-darwin-amd64`,
 `wrapped-linux-amd64`, `wrapped-linux-arm64`, `wrapped-windows-amd64.exe` and their `SHA256SUMS`, made with
-`shasum -a 256 wrapped-* > SHA256SUMS`). A `Dockerfile` is included. Deploy the server before new programs: a
-new program writes links only the new page reads.
+`shasum -a 256 wrapped-* > SHA256SUMS`), `-ip-header` (headers your host sets to the client address, such as
+`CF-Connecting-IP,X-Real-IP`). A `Dockerfile` is included. Deploy the server before new programs: a new program
+writes links only the new page reads.
+
+wrapped.kurnaz.dev runs on Vercel from `Dockerfile.vercel`, which also builds the programs for `/dl`. With
+`KV_REST_API_URL` and `KV_REST_API_TOKEN` set (Upstash Redis), cards and phone links are kept in Redis instead
+of `-data`.
 
 The source includes packaging for future releases. `packaging/npm` contains the unpublished Node launcher,
 `packaging/homebrew/formula.sh vX.Y.Z` generates a formula for a tagged release, and `plugin/` contains the

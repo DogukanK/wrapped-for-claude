@@ -189,13 +189,13 @@ func TestBlobRules(t *testing.T) {
 	}
 	// A day later it is gone.
 	old := time.Now().Add(-blobTTL - time.Minute)
-	if err := os.Chtimes(filepath.Join(sv.blobs.dir, out.ID+".bin"), old, old); err != nil {
+	if err := os.Chtimes(filepath.Join(sv.blobs.(*blobStore).dir, out.ID+".bin"), old, old); err != nil {
 		t.Fatal(err)
 	}
 	if w := do("GET", "/api/blob/"+out.ID, nil, ""); w.Code != http.StatusNotFound {
 		t.Fatalf("expired: %d", w.Code)
 	}
-	if _, err := os.Stat(filepath.Join(sv.blobs.dir, out.ID+".bin")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(sv.blobs.(*blobStore).dir, out.ID+".bin")); !os.IsNotExist(err) {
 		t.Fatal("expired blob still on disk")
 	}
 	if w := do("GET", "/o/NOPE", nil, ""); w.Code != http.StatusNotFound {

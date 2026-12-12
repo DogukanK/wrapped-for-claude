@@ -344,8 +344,24 @@ func (l *limiter) allow(key string) bool {
 	return l.hits[key] <= l.max
 }
 
+// shareStore holds published cards: the data folder by default, Redis on Vercel (kv.go).
+type shareStore interface {
+	get(id string) (*Share, error)
+	put(id string, s *Share) error
+	del(id string) error
+	percentile(activity int) (pct int, total int)
+	classShare(class string) int
+	count() int
+}
+
+// blobBackend holds the encrypted phone links for blobTTL.
+type blobBackend interface {
+	put(data []byte) (string, error)
+	get(id string) ([]byte, error)
+}
+
 type server struct {
-	st             *store
+	st             shareStore
 	static         fs.FS
 	index          []byte
 	installScripts map[string]string // install.sh and install.ps1, origin not yet filled in
@@ -355,9 +371,12 @@ type server struct {
 	legacyURL      string
 	legacyHost     string
 	trustXFF       bool
+	ipHeaders      []string // set by the hosting platform, trusted as the client address when present
+	analytics      string   // script tag for the public site's analytics; empty in local mode and tests
+	csp            string
 	postLim        *limiter
 	blobLim        *limiter
-	blobs          *blobStore
+	blobs          blobBackend
 	ogLim          *limiter
 	ogMu           sync.Mutex
 	ogCache        map[string][]byte
@@ -365,6 +384,13 @@ type server struct {
 
 // clientIP honours X-Forwarded-For only when the direct peer is a local reverse proxy.
 func (sv *server) clientIP(r *http.Request) string {
+	// shortcut: anyone reaching the platform URL directly can pick these headers and so their rate-limit
+	// bucket; fine while the limits only guard against accidents, move limits to the Vercel Firewall if abused.
+	for _, h := range sv.ipHeaders {
+		if v := strings.TrimSpace(r.Header.Get(h)); v != "" {
+			return v
+		}
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr
@@ -524,6 +550,7 @@ type pagePreview struct {
 	Desc  string
 	URL   string
 	Image string
+	quiet bool // no analytics: the page holds a story decrypted in the browser
 }
 
 func (sv *server) writePage(w http.ResponseWriter, preview pagePreview) {
@@ -531,6 +558,9 @@ func (sv *server) writePage(w http.ResponseWriter, preview pagePreview) {
 	if err := sv.shareTmpl.Execute(&meta, preview); err != nil {
 		http.Error(w, "template", http.StatusInternalServerError)
 		return
+	}
+	if !preview.quiet {
+		meta.WriteString(sv.analytics)
 	}
 	page := strings.Replace(string(sv.index), "<!--OG-->", meta.String(), 1)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -593,10 +623,12 @@ func describe(s *Share) string {
 
 const securityCSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'"
 
-func secure(next http.Handler) http.Handler {
+func secure(next http.Handler) http.Handler { return secureWith(securityCSP, next) }
+
+func secureWith(csp string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", securityCSP)
+		h.Set("Content-Security-Policy", csp)
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("Permissions-Policy", "geolocation=(), camera=(), microphone=()")
@@ -621,9 +653,16 @@ const ogTmpl = `<link rel="canonical" href="{{.URL}}">
 <meta name="twitter:image:alt" content="{{.Title}}">`
 
 func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
-	st, err := newStore(dataDir)
-	if err != nil {
-		return nil, err
+	var st shareStore
+	var blobs blobBackend
+	if r := redisFromEnv(); r != nil {
+		st, blobs = &redisStore{r}, &redisBlobs{r}
+	} else {
+		s, err := newStore(dataDir)
+		if err != nil {
+			return nil, err
+		}
+		st, blobs = s, &blobStore{dir: filepath.Join(dataDir, "blobs")}
 	}
 	static, err := fs.Sub(webFS, "web")
 	if err != nil {
@@ -646,9 +685,10 @@ func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 		shareTmpl: template.Must(template.New("og").Parse(ogTmpl)),
 		baseURL:   strings.TrimRight(baseURL, "/"),
 		trustXFF:  trustXFF,
+		csp:       securityCSP,
 		postLim:   newLimiter(10, time.Hour),
 		blobLim:   newLimiter(30, time.Hour),
-		blobs:     &blobStore{dir: filepath.Join(dataDir, "blobs")},
+		blobs:     blobs,
 		ogLim:     newLimiter(120, time.Minute),
 		ogCache:   map[string][]byte{},
 	}, nil
@@ -701,7 +741,46 @@ func (sv *server) routes() http.Handler {
 		}
 		files.ServeHTTP(w, r)
 	})
-	return secure(mux)
+	return secureWith(sv.csp, mux)
+}
+
+// setAnalytics turns on the same analytics as kurnaz.dev for the public site: Vercel Web Analytics and
+// Speed Insights (same origin), GA4 and PostHog. web/analytics.js sends page views without the "#" part,
+// with autocapture and session recording off. "wrapped local" never calls this.
+func (sv *server) setAnalytics(vercel bool, gaID, posthogKey, posthogHost string) error {
+	if !vercel && gaID == "" && posthogKey == "" {
+		return nil
+	}
+	if posthogHost == "" {
+		posthogHost = "https://eu.i.posthog.com"
+	}
+	if gaID != "" && !regexp.MustCompile(`^G-[A-Z0-9]+$`).MatchString(gaID) ||
+		posthogKey != "" && !regexp.MustCompile(`^phc_[A-Za-z0-9]+$`).MatchString(posthogKey) ||
+		!regexp.MustCompile(`^https://[a-z0-9-]+\.i\.posthog\.com$`).MatchString(posthogHost) {
+		return errors.New("bad analytics settings")
+	}
+	tag := `<script defer src="/analytics.js"`
+	scripts, connects, imgs := []string{"'self'"}, []string{"'self'"}, []string{"'self'", "data:", "blob:"}
+	if vercel {
+		tag += ` data-vercel="1"`
+	}
+	if gaID != "" {
+		tag += ` data-ga="` + gaID + `"`
+		scripts = append(scripts, "https://www.googletagmanager.com")
+		connects = append(connects, "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com")
+		imgs = append(imgs, "https://*.google-analytics.com", "https://*.googletagmanager.com")
+	}
+	if posthogKey != "" {
+		assets := strings.Replace(posthogHost, ".i.posthog.com", "-assets.i.posthog.com", 1)
+		tag += ` data-ph-key="` + posthogKey + `" data-ph-host="` + posthogHost + `"`
+		scripts = append(scripts, assets)
+		connects = append(connects, posthogHost, assets)
+	}
+	sv.analytics = tag + "></script>"
+	sv.csp = "default-src 'self'; img-src " + strings.Join(imgs, " ") + "; style-src 'self' 'unsafe-inline'; script-src " +
+		strings.Join(scripts, " ") + "; connect-src " + strings.Join(connects, " ") +
+		"; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'"
+	return nil
 }
 
 func main() {
@@ -718,6 +797,7 @@ func main() {
 	legacy := flag.String("legacy-url", "", "previous HTTPS origin for existing share links and installers")
 	trust := flag.Bool("trust-proxy", true, "honour X-Forwarded-For from loopback/private peers")
 	dl := flag.String("dl", "", "folder with the prebuilt programs that install.sh and install.ps1 download (empty: off)")
+	ipHeaders := flag.String("ip-header", "", "comma-separated headers the hosting platform sets to the client address, e.g. CF-Connecting-IP,X-Real-IP")
 	flag.Parse()
 
 	sv, err := newServer(*data, *base, *trust)
@@ -728,6 +808,13 @@ func main() {
 		log.Fatal(err)
 	}
 	sv.dlDir = *dl
+	if *ipHeaders != "" {
+		sv.ipHeaders = strings.Split(*ipHeaders, ",")
+	}
+	if err := sv.setAnalytics(os.Getenv("WRAPPED_VERCEL_ANALYTICS") == "1", os.Getenv("WRAPPED_GA_ID"),
+		os.Getenv("WRAPPED_POSTHOG_KEY"), os.Getenv("WRAPPED_POSTHOG_HOST")); err != nil {
+		log.Fatal(err)
+	}
 	srv := &http.Server{
 		Addr: *addr, Handler: sv.routes(),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,

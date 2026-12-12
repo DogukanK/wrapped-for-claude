@@ -139,5 +139,6 @@ func (sv *server) handleBlobPage(w http.ResponseWriter, r *http.Request) {
 		Desc:  "Open it to watch. It is deleted after a day.",
 		URL:   origin + "/",
 		Image: origin + "/social-preview.png",
+		quiet: true,
 	})
 }
