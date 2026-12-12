@@ -21,6 +21,7 @@ const T = {
     hero_h: "Your year with Claude, wrapped.",
     hero_p: "Chats and Claude Code in one story, with a card to show off.",
     count: "{n} wraps published so far",
+    ph_hi: "Hey, Product Hunters. Make yours today for the Launch Day badge.", ph_hi_after: "Hey, Product Hunters. Thanks for stopping by.",
     demo: "Watch the demo", copy: "Copy", copied: "Copied", go: "Watch my Wrapped",
     snd_on: "Sound on", snd_off: "Sound off",
     preset_h: "{name}'s {year}", preset_go: "Watch it", preset_own: "Or make your own below.", preset_site: "Make your own at {site}",
@@ -154,7 +155,8 @@ const T = {
       toolsmith: ["TOOL", "Toolsmith", "1,000+ tool calls"], bash_main: ["$", "Bash Main", "Bash is your top tool"], browser_pilot: ["WWW", "Browser Pilot", "Browser is your top tool"],
       multi_model: ["×3", "Model Hopper", "Worked with 3+ models"], million_tokens: ["1M", "Million Tokens", "1M+ output tokens"], full_stack: ["A+B", "Full Stack", "Both chat and Claude Code"],
       shipper: ["PR", "Shipper", "10+ pull requests from Claude Code"], line_machine: ["10K", "Line Machine", "10,000+ lines added"], deep_thinker: ["10H", "Deep Thinker", "Claude thought for 10+ hours"],
-      billion_club: ["1B", "Billion Club", "1B+ tokens read"], everywhere: ["3×", "Everywhere", "Claude Code in 3+ places"], skill_collector: ["SK", "Skill Collector", "10+ different skills"], automator: ["CRON", "Automator", "3+ scheduled tasks"]
+      billion_club: ["1B", "Billion Club", "1B+ tokens read"], everywhere: ["3×", "Everywhere", "Claude Code in 3+ places"], skill_collector: ["SK", "Skill Collector", "10+ different skills"], automator: ["CRON", "Automator", "3+ scheduled tasks"],
+      launch_day: ["PH", "Launch Day", "Made on Product Hunt launch day, Dec 12"]
     },
     mon: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     monl: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -165,6 +167,7 @@ const T = {
     hero_h: "Claude'la geçen yılın, paketlendi.",
     hero_p: "Sohbetlerin ve Claude Code'un tek hikâyede, yanında paylaşmalık bir kart.",
     count: "Şimdiye kadar {n} wrapped yayınlandı",
+    ph_hi: "Selam Product Hunter. Bugün yaparsan Launch Day rozeti senin.", ph_hi_after: "Selam Product Hunter. Uğradığın için teşekkürler.",
     demo: "Demoyu izle", copy: "Kopyala", copied: "Kopyalandı", go: "Wrapped'imi izle",
     snd_on: "Ses açık", snd_off: "Ses kapalı",
     preset_h: "{name}: {year}", preset_go: "İzle", preset_own: "Ya da aşağıdan kendininkini çıkar.", preset_site: "Seninkini {site} adresinde çıkar",
@@ -298,7 +301,8 @@ const T = {
       toolsmith: ["TOOL", "Alet Ustası", "1.000+ tool çağrısı"], bash_main: ["$", "Bash'çi", "En çok kullandığın araç Bash"], browser_pilot: ["WWW", "Tarayıcı Pilotu", "En çok kullandığın araç tarayıcı"],
       multi_model: ["×3", "Model Gezgini", "3+ modelle çalıştın"], million_tokens: ["1M", "Milyon Token", "1M+ çıktı token'ı"], full_stack: ["A+B", "Full Stack", "Hem sohbet hem Claude Code"],
       shipper: ["PR", "Gönderici", "Claude Code'dan 10+ pull request"], line_machine: ["10K", "Satır Makinesi", "10.000+ satır eklendi"], deep_thinker: ["10H", "Derin Düşünür", "Claude 10+ saat düşündü"],
-      billion_club: ["1B", "Milyar Kulübü", "1 milyar+ token okundu"], everywhere: ["3×", "Her Yerde", "Claude Code'u 3+ yerde kullandın"], skill_collector: ["SK", "Skill Koleksiyoncusu", "10+ farklı skill"], automator: ["CRON", "Otomasyoncu", "3+ zamanlanmış görev"]
+      billion_club: ["1B", "Milyar Kulübü", "1 milyar+ token okundu"], everywhere: ["3×", "Her Yerde", "Claude Code'u 3+ yerde kullandın"], skill_collector: ["SK", "Skill Koleksiyoncusu", "10+ farklı skill"], automator: ["CRON", "Otomasyoncu", "3+ zamanlanmış görev"],
+      launch_day: ["PH", "Lansman Günü", "Product Hunt lansman gününde, 12 Aralık'ta yapıldı"]
     },
     mon: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
     monl: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
@@ -321,7 +325,10 @@ const dateLabel = k => { const [, m, d] = k.split("-").map(Number); return lang 
 const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
 const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-const BADGE_IDS = Object.keys(T.en.badges);
+// launch_day only exists on the cards made that day (Pacific time), so it is never listed as locked or counted in the total.
+const LAUNCH_DAY = [Date.UTC(2026, 11, 12, 8), Date.UTC(2026, 11, 13, 8)];
+const isLaunchDay = () => Date.now() >= LAUNCH_DAY[0] && Date.now() < LAUNCH_DAY[1];
+const BADGE_IDS = Object.keys(T.en.badges).filter(b => b !== "launch_day");
 const CAT_COLORS = { code: "#ff8fc8", sec: "#ff5a36", pc: "#2449ff", write: "#ffd23a", life: "#ff9f1c", learn: "#7ee0c3", data: "#d4ff3a", hello: "#9a9a9a", other: "#666" };
 const LIGHT = new Set(["#ff8fc8", "#ffd23a", "#ff9f1c", "#7ee0c3", "#d4ff3a"]);
 
@@ -547,7 +554,8 @@ function analyze(chat, code, demo) {
   if (cc && cc.apps.length >= 3) B.add("everywhere");
   if (cc && cc.x.skills >= 10) B.add("skill_collector");
   if (cc && cc.x.routines >= 3) B.add("automator");
-  R.badges = BADGE_IDS.filter(b => B.has(b));
+  if (!demo && isLaunchDay()) B.add("launch_day");
+  R.badges = [...BADGE_IDS, "launch_day"].filter(b => B.has(b));
   // The FAQ (faq in both languages) states these rules, the level formula and the class rules below; change them together.
   // XP per active day, capped, so steady use beats one huge session.
   let xp = 0;
@@ -2085,6 +2093,9 @@ async function boot() {
   if (SERVER && !LOCAL && params.has("demo")) {
     play(demoResult(), false);
     if (params.get("demo") === "cards") W.go(SLIDES.length - 1);
+  }
+  if (SERVER && !LOCAL && (params.get("ref") === "producthunt" || /(^|\.)producthunt\.com$/.test(document.referrer ? new URL(document.referrer).hostname : ""))) {
+    const hi = $("ph_hi"); hi.dataset.t = isLaunchDay() ? "ph_hi" : "ph_hi_after"; hi.textContent = t(hi.dataset.t); hi.hidden = false;
   }
   if (SERVER && !LOCAL) fetch("/api/stats").then(r => r.json()).then(j => { if (j.total >= 25) { $("count").hidden = false; $("count").textContent = t("count", { n: fmt(j.total) }); } }).catch(() => {});
 }
