@@ -26,6 +26,15 @@ On Windows, in PowerShell:
 
     irm https://wrapped.kurnaz.dev/install.ps1 | iex
 
+With Node 18 or later, on any of them:
+
+    npx wrapped-for-claude
+
+In Claude Code, add the plugin and type `/wrapped`:
+
+    /plugin marketplace add DogukanK/wrapped-for-claude
+    /plugin install wrapped@kurnaz-dev
+
 The scripts download the prebuilt `wrapped` program for your system into a temporary folder, check it against
 the published `SHA256SUMS`, run `wrapped local`, and remove the folder when it stops. Pass flags through with
 `sh -s --`, for example `curl -fsSL .../install.sh | sh -s -- --dry-run`. Or build from source (below) and run
@@ -146,9 +155,8 @@ wrapped.kurnaz.dev runs on Vercel from `Dockerfile.vercel`, which also builds th
 `KV_REST_API_URL` and `KV_REST_API_TOKEN` set (Upstash Redis), cards and phone links are kept in Redis instead
 of `-data`.
 
-The source includes packaging for future releases. `packaging/npm` contains the unpublished Node launcher,
-`packaging/homebrew/formula.sh vX.Y.Z` generates a formula for a tagged release, and `plugin/` contains the
-Claude Code plugin that adds `/wrapped`.
+`packaging/npm` contains the Node launcher behind `npx wrapped-for-claude`, `packaging/homebrew/formula.sh vX.Y.Z`
+generates a formula for a tagged release, and `plugin/` contains the Claude Code plugin that adds `/wrapped`.
 
 `testdata/scan.golden.json` pins the aggregate schema shared by the Go scanner and the page
 (`normalizeCode` in `web/app.js`); `go test ./... -update` rewrites it after an intended change.

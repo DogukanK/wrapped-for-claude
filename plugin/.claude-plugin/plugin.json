@@ -1,5 +1,6 @@
 {
   "name": "wrapped",
+  "displayName": "Wrapped for Claude",
   "version": "1.0.0",
   "description": "Your year with Claude and Claude Code as a tap-through story. Reads Claude Code on this computer and opens the story in your browser.",
   "author": {
@@ -7,5 +8,11 @@
   },
   "homepage": "https://wrapped.kurnaz.dev",
   "repository": "https://github.com/DogukanK/wrapped-for-claude",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "wrapped",
+    "year-in-review",
+    "stats",
+    "claude-code"
+  ]
 }

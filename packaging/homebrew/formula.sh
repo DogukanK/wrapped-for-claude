@@ -6,7 +6,7 @@
 # The formula builds from the tagged source with the vendored modules, so it needs no prebuilt programs.
 set -eu
 tag="${1:?usage: formula.sh vX.Y.Z}"
-repo="${REPO:-DogukanK/wrapped-for-claude-public}"
+repo="${REPO:-DogukanK/wrapped-for-claude}"
 url="https://github.com/$repo/archive/refs/tags/$tag.tar.gz"
 sha=$(curl -fsSL "$url" | shasum -a 256 | awk '{ print $1 }')
 cat <<EOF

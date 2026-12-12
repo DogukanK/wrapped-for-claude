@@ -1,12 +1,17 @@
 {
   "name": "kurnaz-dev",
-  "description": "Plugins from kurnaz.dev",
+  "description": "Claude Code plugins from kurnaz.dev",
   "owner": { "name": "Dogukan Kurnaz" },
   "plugins": [
     {
       "name": "wrapped",
       "source": "./plugin",
-      "description": "Your year with Claude and Claude Code as a tap-through story, straight from Claude Code: type /wrapped."
+      "description": "Your year with Claude and Claude Code as a tap-through story. Reads Claude Code on this computer and opens the story in your browser.",
+      "version": "1.0.0",
+      "author": { "name": "Dogukan Kurnaz" },
+      "homepage": "https://wrapped.kurnaz.dev",
+      "repository": "https://github.com/DogukanK/wrapped-for-claude",
+      "license": "MIT"
     }
   ]
 }
