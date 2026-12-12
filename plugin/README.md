@@ -12,7 +12,7 @@ card to share. Type `/wrapped:wrapped` in Claude Code.
 prebuilt `wrapped` program for your system from `https://wrapped.kurnaz.dev/dl/` into a temporary folder,
 checks it against the published `SHA256SUMS`, runs it, and removes the folder when it stops.
 
-The program reads Claude Code's history on this computer (`~/.claude` and `~/.claude.json` counters), adds it
+The program reads Claude Code's history on this computer (`~/.claude` and a few usage counters in `~/.claude.json`; never its tokens or account fields), adds it
 up into totals, and opens the story in your browser. It uploads nothing: the totals travel in the part of the
 link after `#`, which browsers do not send to any server. Nothing is sent unless you choose to share a card.
 

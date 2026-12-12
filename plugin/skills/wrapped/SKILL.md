@@ -1,10 +1,9 @@
 ---
 description: Makes the user's Wrapped for Claude, a year-in-review story of their Claude Code use, and opens it in their browser. Only when the user types /wrapped:wrapped.
 disable-model-invocation: true
-allowed-tools: Bash(curl -fsSL https://wrapped.kurnaz.dev/install.sh *)
 ---
 
-Run this command with the Bash tool, exactly as written. Claude Code asks the user once to allow the `sh` step.
+Run this command with the Bash tool, exactly as written. Claude Code asks the user to allow it first.
 
 ```
 curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh
