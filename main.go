@@ -25,6 +25,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -321,13 +322,16 @@ func randString(n int) string {
 	return string(b)
 }
 
-// limiter is a fixed-window per-key counter.
+// limiter is a fixed-window per-key counter. With Redis every instance shares the count; the map is
+// used without Redis (local mode, self-hosting) and when Redis does not answer.
 type limiter struct {
 	mu     sync.Mutex
 	hits   map[string]int
 	window time.Duration
 	max    int
 	reset  time.Time
+	name   string // Redis key part, e.g. "post"
+	redis  *redisREST
 }
 
 func newLimiter(max int, window time.Duration) *limiter {
@@ -335,6 +339,14 @@ func newLimiter(max int, window time.Duration) *limiter {
 }
 
 func (l *limiter) allow(key string) bool {
+	if l.redis != nil {
+		win := strconv.FormatInt(time.Now().Unix()/int64(l.window/time.Second), 10)
+		n, err := l.redis.incr("rl:"+l.name+":"+win+":"+key, l.window)
+		if err == nil {
+			return n <= l.max
+		}
+		log.Printf("limiter %s: %v", l.name, err)
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if now := time.Now(); now.After(l.reset) {
@@ -393,7 +405,7 @@ var version = "dev"
 func (sv *server) clientIP(r *http.Request) string {
 	// Anyone reaching the platform URL directly can forge CF-Connecting-IP, so with a proxy secret set only
 	// requests carrying it (added by a Cloudflare rule) may use the earlier headers; the rest get the last one,
-	// which the platform sets itself. shortcut: limits are per instance, move them to the Vercel Firewall if abused.
+	// which the platform sets itself.
 	hs := sv.ipHeaders
 	if sv.proxySecret != "" && len(hs) > 1 && subtle.ConstantTimeCompare([]byte(r.Header.Get(proxySecretHeader)), []byte(sv.proxySecret)) != 1 {
 		hs = hs[len(hs)-1:]
@@ -668,7 +680,8 @@ const ogTmpl = `<link rel="canonical" href="{{.URL}}">
 func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 	var st shareStore
 	var blobs blobBackend
-	if r := redisFromEnv(); r != nil {
+	r := redisFromEnv()
+	if r != nil {
 		st, blobs = &redisStore{r}, &redisBlobs{r}
 	} else {
 		s, err := newStore(dataDir)
@@ -693,7 +706,7 @@ func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 		}
 		installs[name] = string(b)
 	}
-	return &server{
+	sv := &server{
 		st: st, static: static, index: index, installScripts: installs,
 		shareTmpl: template.Must(template.New("og").Parse(ogTmpl)),
 		baseURL:   strings.TrimRight(baseURL, "/"),
@@ -704,7 +717,11 @@ func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 		blobs:     blobs,
 		ogLim:     newLimiter(120, time.Minute),
 		ogCache:   map[string][]byte{},
-	}, nil
+	}
+	for name, l := range map[string]*limiter{"post": sv.postLim, "blob": sv.blobLim, "og": sv.ogLim} {
+		l.name, l.redis = name, r
+	}
+	return sv, nil
 }
 
 func (sv *server) routes() http.Handler {

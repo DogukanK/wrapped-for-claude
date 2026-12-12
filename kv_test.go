@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // fakeUpstash answers the few commands kv.go sends, the way the Upstash REST API does.
@@ -48,6 +50,12 @@ func fakeUpstash(t *testing.T) *redisREST {
 			return vals
 		case "HLEN":
 			return len(hashes[c[1]])
+		case "INCR":
+			n, _ := strconv.Atoi(str[c[1]])
+			str[c[1]] = strconv.Itoa(n + 1)
+			return n + 1
+		case "EXPIRE":
+			return 1
 		}
 		t.Errorf("unexpected command %v", c)
 		return nil
@@ -192,5 +200,27 @@ func TestClientIPNeedsProxySecretForCloudflareHeader(t *testing.T) {
 	sv.proxySecret = ""
 	if got := sv.clientIP(req("")); got != "203.0.113.7" {
 		t.Fatalf("no secret configured: got %q, want the first header", got)
+	}
+}
+
+func TestRedisLimiterIsShared(t *testing.T) {
+	r := fakeUpstash(t)
+	a, b := newLimiter(2, time.Hour), newLimiter(2, time.Hour) // two instances of the server
+	a.name, a.redis = "post", r
+	b.name, b.redis = "post", r
+	if !a.allow("1.2.3.4") || !b.allow("1.2.3.4") {
+		t.Fatal("first two requests must pass")
+	}
+	if a.allow("1.2.3.4") || b.allow("1.2.3.4") {
+		t.Fatal("the third request must be refused on every instance")
+	}
+	if !a.allow("5.6.7.8") {
+		t.Fatal("another address has its own count")
+	}
+
+	down := newLimiter(1, time.Hour)
+	down.name, down.redis = "post", &redisREST{url: "http://127.0.0.1:1", token: "tok", client: &http.Client{Timeout: time.Second}}
+	if !down.allow("1.2.3.4") || down.allow("1.2.3.4") {
+		t.Fatal("without Redis the instance must still count by itself")
 	}
 }

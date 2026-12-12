@@ -81,6 +81,20 @@ func (r *redisREST) multi(cmds ...[]string) error {
 	return nil
 }
 
+// incr adds one to key, which expires after ttl, and returns the new count.
+func (r *redisREST) incr(key string, ttl time.Duration) (int, error) {
+	var reps []redisReply
+	if err := r.post("/multi-exec", [][]string{{"INCR", key}, {"EXPIRE", key, strconv.Itoa(int(ttl / time.Second))}}, &reps); err != nil {
+		return 0, err
+	}
+	if len(reps) != 2 || reps[0].Error != "" {
+		return 0, fmt.Errorf("redis: incr: %v", reps)
+	}
+	var n int
+	err := json.Unmarshal(reps[0].Result, &n)
+	return n, err
+}
+
 func (r *redisREST) getString(key string) (string, error) {
 	res, err := r.do("GET", key)
 	if err != nil {
