@@ -129,6 +129,13 @@ func TestCreateRejects(t *testing.T) {
 	if w := post(h, big, ""); w.Code != http.StatusRequestEntityTooLarge {
 		t.Errorf("oversized: %d", w.Code)
 	}
+	for p, want := range map[string]int{"/nope": http.StatusFound, "/w": http.StatusFound, "/nope.js": http.StatusNotFound, "/app.js": http.StatusOK} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
+		if rec.Code != want || want == http.StatusFound && rec.Header().Get("Location") != "/" {
+			t.Errorf("%s: %d %q, want %d", p, rec.Code, rec.Header().Get("Location"), want)
+		}
+	}
 	for _, p := range []string{"/api/share/../../etc", "/api/share/ABCDEFGHIJ", "/og/nope.png"} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))

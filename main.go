@@ -23,6 +23,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -763,6 +764,11 @@ func (sv *server) routes() http.Handler {
 				preview.URL += "?demo"
 			}
 			sv.writePage(w, preview)
+			return
+		}
+		// A mistyped or outdated page link lands on the home page; a missing file still gets a 404.
+		if _, err := fs.Stat(sv.static, strings.TrimPrefix(r.URL.Path, "/")); err != nil && !strings.Contains(path.Base(r.URL.Path), ".") {
+			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/fonts/") {

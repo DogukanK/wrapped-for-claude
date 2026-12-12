@@ -74,18 +74,35 @@
       <article class="src src-cc">
         <h3 data-t="path_cc_h"></h3>
         <div class="stack desk">
-          <div class="cmd" id="cmdbox"><code id="cmd"></code><button class="ghost" id="copycmd" type="button" data-t="copy"></button></div>
-          <p class="small"><span data-t="path_cc_s"></span> <a href="/install.sh" id="instlink" target="_blank" rel="noopener" data-t="see_script"></a></p>
+          <div class="cmd"><code data-cmd="npx"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+          <p class="small"><span data-t="path_cc_s"></span> <a href="https://github.com/DogukanK/wrapped-for-claude" target="_blank" rel="noopener" data-t="see_code"></a></p>
+          <details class="more-commands">
+            <summary data-t="other_ways"></summary>
+            <div class="stack">
+              <p class="small" data-t="alt_sh"></p>
+              <div class="cmd"><code data-cmd="sh"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="alt_ps"></p>
+              <div class="cmd"><code data-cmd="ps"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="alt_cc"></p>
+              <div class="cmd"><code data-cmd="mkt"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <div class="cmd"><code data-cmd="plug"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+            </div>
+          </details>
         </div>
         <div class="stack mob">
           <p data-t="path_mob_p"></p>
           <button class="btn lime" type="button" data-act="sendpc" data-t="send_pc"></button>
-          <details class="mobile-commands">
+          <details class="more-commands">
             <summary data-t="show_commands"></summary>
             <div class="stack">
-              <div class="cmd"><code id="cmdm"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="path_mob_w"></p>
-              <div class="cmd"><code id="cmdw"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <div class="cmd"><code data-cmd="npx"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="alt_sh"></p>
+              <div class="cmd"><code data-cmd="sh"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="alt_ps"></p>
+              <div class="cmd"><code data-cmd="ps"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <p class="small" data-t="alt_cc"></p>
+              <div class="cmd"><code data-cmd="mkt"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+              <div class="cmd"><code data-cmd="plug"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
             </div>
           </details>
         </div>
@@ -130,7 +147,7 @@
     <h2 data-t="faq_h"></h2>
     <div id="faq"></div>
   </section>
-  <footer class="foot small"><span data-t="foot"></span> <a href="/privacy.html" data-t="privacy"></a></footer>
+  <footer class="foot small"><span data-t="foot"></span> <a href="/privacy.html" data-t="privacy"></a> · <a href="https://github.com/DogukanK/wrapped-for-claude" target="_blank" rel="noopener">GitHub</a></footer>
 </main>
 <main id="shared" class="home" hidden></main>
 <script src="/jszip.min.js"></script>

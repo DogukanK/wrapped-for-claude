@@ -4,6 +4,7 @@
 
 - Homepage: https://wrapped.kurnaz.dev/
 - Demo with fictional data: https://wrapped.kurnaz.dev/?demo
+- Source: https://github.com/DogukanK/wrapped-for-claude
 
 ## Open from Claude Code
 
@@ -14,10 +15,13 @@ On the user's own computer, open their story with the official installer in agen
 It verifies the binary checksum and opens the default browser. This mode leaves activity totals
 and the personal story URL out of command output. No chat export is required for local Code activity.
 
-macOS and Linux:
+Any OS with Node 18 or later:
+    npx wrapped-for-claude --agent
+
+macOS and Linux, without Node:
     curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh -s -- --agent
 
-Windows PowerShell:
+Windows PowerShell, without Node:
     & ([ScriptBlock]::Create((irm https://wrapped.kurnaz.dev/install.ps1))) -Agent
 
 A cloud or headless session cannot access the user's local history or open their browser. In that

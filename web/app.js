@@ -26,8 +26,9 @@ const T = {
     snd_on: "Sound on", snd_off: "Sound off",
     preset_h: "{name}'s {year}", preset_go: "Watch it", preset_own: "Or make your own below.", preset_site: "Make your own at {site}",
     path_cc_h: "Run in your terminal",
-    path_cc_s: "Paste it to open your Claude Code story right away. Your history stays on your device.", see_script: "Read the installer", copy_agent: "Copy for Claude Code",
-    path_mob_p: "Send the command to the computer where you use Claude Code.", path_mob_w: "Windows (PowerShell)",
+    path_cc_s: "Needs Node 18 or later. Paste it to open your Claude Code story right away. Your history stays on your device.", see_code: "Read the code", copy_agent: "Copy for Claude Code",
+    path_mob_p: "Send the command to the computer where you use Claude Code.", other_ways: "No Node? Other ways to run it",
+    alt_sh: "macOS / Linux, no Node needed:", alt_ps: "Windows PowerShell, no Node needed:", alt_cc: "In Claude Code, add the plugin, then type /wrapped:wrapped",
     send_pc: "Send command to my computer", show_commands: "Show commands", send_subj: "Wrapped for Claude: run this on your computer", send_body: "Open a terminal on your computer and paste:",
     make_h: "Make yours", make_p: "Start with Claude Code. You can add your chats anytime.",
     chat_only: "Make a Wrapped from Claude chats", chat_add: "Add Claude chats",
@@ -172,8 +173,9 @@ const T = {
     snd_on: "Ses açık", snd_off: "Ses kapalı",
     preset_h: "{name}: {year}", preset_go: "İzle", preset_own: "Ya da aşağıdan kendininkini çıkar.", preset_site: "Seninkini {site} adresinde çıkar",
     path_cc_h: "Terminalde çalıştır",
-    path_cc_s: "Komutu yapıştır, Claude Code hikâyen hemen açılsın. Geçmişin cihazında kalır.", see_script: "Kurulum betiğini incele", copy_agent: "Claude Code’a kopyala",
-    path_mob_p: "Komutu Claude Code kullandığın bilgisayara gönder.", path_mob_w: "Windows (PowerShell)",
+    path_cc_s: "Node 18 veya üstü gerekir. Komutu yapıştır, Claude Code hikâyen hemen açılsın. Geçmişin cihazında kalır.", see_code: "Kodu incele", copy_agent: "Claude Code’a kopyala",
+    path_mob_p: "Komutu Claude Code kullandığın bilgisayara gönder.", other_ways: "Node yok mu? Diğer yollar",
+    alt_sh: "macOS / Linux, Node gerekmez:", alt_ps: "Windows PowerShell, Node gerekmez:", alt_cc: "Claude Code’da plugin’i ekle, sonra /wrapped:wrapped yaz",
     send_pc: "Komutu bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude: bunu bilgisayarında çalıştır", send_body: "Bilgisayarında bir terminal aç ve yapıştır:",
     make_h: "Seninkini çıkar", make_p: "Claude Code ile hemen başla. Sohbetlerini istediğin zaman ekleyebilirsin.",
     chat_only: "Claude sohbetlerinden Wrapped çıkar", chat_add: "Claude sohbetlerini ekle",
@@ -1652,6 +1654,7 @@ document.addEventListener("click", async e => {
       : "Open my Wrapped for Claude story in this computer's browser. Run the command for my operating system. Keep my usage data and personal story URL out of chat. In a remote session, show me the setup link.";
     const text = [
       request,
+      `Node 18+ (any OS): npx wrapped-for-claude --agent`,
       `macOS / Linux: curl -fsSL ${origin}/install.sh | sh -s -- --agent`,
       `Windows PowerShell: & ([ScriptBlock]::Create((irm ${origin}/install.ps1))) -Agent`,
       `${origin}/llms.txt`,
@@ -1660,7 +1663,8 @@ document.addEventListener("click", async e => {
     else location.assign(b.href);
   }
   if (act === "sendpc") {
-    const body = `${t("send_body")}\n\n${$("cmdm").textContent}\n\n${t("path_mob_w")}\n${$("cmdw").textContent}\n\n${location.origin}`;
+    const c = commands();
+    const body = `${t("send_body")}\n\n${c.npx}\n\n${t("alt_sh")}\n${c.sh}\n\n${t("alt_ps")}\n${c.ps}\n\n${location.origin}`;
     if (navigator.share) { try { await navigator.share({ title: t("send_subj"), text: body }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
     location.href = `mailto:?subject=${encodeURIComponent(t("send_subj"))}&body=${encodeURIComponent(body)}`;
   }
@@ -1747,7 +1751,7 @@ document.addEventListener("click", async e => {
   }
   if (act === "copylink" || act === "copycmd") {
     let txt;
-    try { txt = act === "copylink" ? b.dataset.url || (await ensureLink()).url : (b.previousElementSibling || $("cmd")).textContent; } catch (err) { note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true); return; }
+    try { txt = act === "copylink" ? b.dataset.url || (await ensureLink()).url : b.previousElementSibling.textContent; } catch (err) { note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true); return; }
     if (await copyText(txt)) flash(t("copied"), 1500);
   }
   if (act === "copyreadme") {
@@ -2017,6 +2021,14 @@ async function showShared(id) {
 }
 
 // ---------- Boot ----------
+// shortcut: npx always fetches from wrapped.kurnaz.dev; a self-hosted copy would need WRAPPED_ORIGIN set.
+const commands = () => ({
+  npx: "npx wrapped-for-claude",
+  sh: `curl -fsSL ${location.origin}/install.sh | sh`,
+  ps: `irm ${location.origin}/install.ps1 | iex`,
+  mkt: "/plugin marketplace add DogukanK/wrapped-for-claude",
+  plug: "/plugin install wrapped@kurnaz-dev",
+});
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
@@ -2025,10 +2037,8 @@ function applyLang() {
   $("lang").textContent = lang === "tr" ? "EN" : "TR";
   $("snd").textContent = "♪ " + t(soundOn ? "snd_on" : "snd_off");
   const win = /Windows/i.test(navigator.userAgent);
-  $("cmd").textContent = win ? `irm ${location.origin}/install.ps1 | iex` : `curl -fsSL ${location.origin}/install.sh | sh`;
-  $("instlink").href = win ? "/install.ps1" : "/install.sh";
-  $("cmdm").textContent = `curl -fsSL ${location.origin}/install.sh | sh`;
-  $("cmdw").textContent = `irm ${location.origin}/install.ps1 | iex`;
+  const cmd = commands();
+  document.querySelectorAll("[data-cmd]").forEach(el => { el.textContent = cmd[el.dataset.cmd]; });
   if (LOCKED) {
     const site = /^https?:\/\/[^\s"'<>]+$/.test(LOCAL_SITE) ? LOCAL_SITE.replace(/\/+$/, "") : "https://wrapped.kurnaz.dev";
     $("lock_p").textContent = t("lock_p");
@@ -2050,7 +2060,6 @@ function applyLang() {
 }
 $("lang").addEventListener("click", () => { lang = lang === "tr" ? "en" : "tr"; store.set("w4c-lang", lang); applyLang(); });
 $("snd").addEventListener("click", () => { soundOn = !soundOn; store.set("w4c-sound", soundOn ? "on" : "off"); applyLang(); });
-$("copycmd").dataset.act = "copycmd";
 if (PRESET) {
   // A preset is a ready-made data set shipped with the page (used for a personal, private copy).
   for (const l of Object.values(T)) Object.assign(l.cats, PRESET.cats || {});

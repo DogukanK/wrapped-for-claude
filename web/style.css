@@ -33,9 +33,9 @@
 .src-chat summary::-webkit-details-marker{display:none}
 .src-chat summary::after{content:"+";font-size:24px;font-weight:400}
 .src-chat[open] summary::after{content:"−"}
-.src-chat[open]>.stack,.mobile-commands[open]>.stack{margin-top:10px}
-.mobile-commands{width:100%}
-.mobile-commands summary{cursor:pointer;min-height:44px;align-content:center}
+.src-chat[open]>.stack,.more-commands[open]>.stack{margin-top:10px}
+.more-commands{width:100%}
+.more-commands summary{cursor:pointer;min-height:44px;align-content:center}
 .src.glow{animation:glow 1.6s ease-out 1}
 @keyframes glow{0%{box-shadow:0 0 0 0 rgb(212 255 58/.0)}20%{box-shadow:0 0 0 10px rgb(212 255 58/.55)}100%{box-shadow:0 0 0 0 rgb(212 255 58/0)}}
 .load.welcome{background:var(--lime)}
