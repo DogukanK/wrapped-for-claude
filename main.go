@@ -776,8 +776,9 @@ func (sv *server) routes() http.Handler {
 }
 
 // setAnalytics turns on the same analytics as kurnaz.dev for the public site: Vercel Web Analytics and
-// Speed Insights (same origin), GA4 and PostHog. web/analytics.js sends page views without the "#" part,
-// with autocapture and session recording off. "wrapped local" never calls this.
+// Speed Insights (same origin), GA4 and PostHog, and lets Cloudflare's own beacon through the CSP.
+// web/analytics.js sends page views without the "#" part, with autocapture and session recording off.
+// "wrapped local" never calls this.
 func (sv *server) setAnalytics(vercel bool, gaID, posthogKey, posthogHost string) error {
 	if !vercel && gaID == "" && posthogKey == "" {
 		return nil
@@ -791,7 +792,7 @@ func (sv *server) setAnalytics(vercel bool, gaID, posthogKey, posthogHost string
 		return errors.New("bad analytics settings")
 	}
 	tag := `<script defer src="/analytics.js"`
-	scripts, connects, imgs := []string{"'self'"}, []string{"'self'"}, []string{"'self'", "data:", "blob:"}
+	scripts, connects, imgs := []string{"'self'", "https://static.cloudflareinsights.com"}, []string{"'self'", "https://cloudflareinsights.com"}, []string{"'self'", "data:", "blob:"}
 	if vercel {
 		tag += ` data-vercel="1"`
 	}

@@ -165,7 +165,8 @@ func TestAnalyticsOnlyOnPublicPages(t *testing.T) {
 	if !strings.Contains(home.Body.String(), `src="/analytics.js"`) || !strings.Contains(home.Body.String(), `data-ph-host="https://eu.i.posthog.com"`) {
 		t.Fatal("home page has no analytics tag")
 	}
-	if csp := home.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "https://www.googletagmanager.com") || !strings.Contains(csp, "https://eu-assets.i.posthog.com") {
+	if csp := home.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "https://www.googletagmanager.com") || !strings.Contains(csp, "https://eu-assets.i.posthog.com") ||
+		!strings.Contains(csp, "script-src 'self' https://static.cloudflareinsights.com") || !strings.Contains(csp, "connect-src 'self' https://cloudflareinsights.com") {
 		t.Fatalf("csp = %q", csp)
 	}
 	if strings.Contains(get("/o/abcdefghijkl").Body.String(), "analytics.js") {
