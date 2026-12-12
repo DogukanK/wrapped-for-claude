@@ -27,6 +27,8 @@ const T = {
     preset_h: "{name}'s {year}", preset_go: "Watch it", preset_own: "Or make your own below.", preset_site: "Make your own at {site}",
     path_cc_h: "Run in your terminal",
     path_cc_s: "Needs Node 18 or later. Paste it to open your Claude Code story right away. Your history stays on your device.", see_code: "Read the code", copy_agent: "Copy for Claude Code",
+    open_cli: "Open in Claude Code", open_desk: "Open in the Claude app",
+    open_note: "It opens with the request typed in: press Enter to run it. Nothing opened? Copy it below.",
     path_mob_p: "Send the command to the computer where you use Claude Code.", other_ways: "No Node? Other ways to run it",
     alt_sh: "macOS / Linux, no Node needed:", alt_ps: "Windows PowerShell, no Node needed:", alt_cc: "In Claude Code, add the plugin, then type /wrapped:wrapped",
     send_pc: "Send command to my computer", show_commands: "Show commands", send_subj: "Wrapped for Claude: run this on your computer", send_body: "Open a terminal on your computer and paste:",
@@ -174,6 +176,8 @@ const T = {
     preset_h: "{name}: {year}", preset_go: "İzle", preset_own: "Ya da aşağıdan kendininkini çıkar.", preset_site: "Seninkini {site} adresinde çıkar",
     path_cc_h: "Terminalde çalıştır",
     path_cc_s: "Node 18 veya üstü gerekir. Komutu yapıştır, Claude Code hikâyen hemen açılsın. Geçmişin cihazında kalır.", see_code: "Kodu incele", copy_agent: "Claude Code’a kopyala",
+    open_cli: "Claude Code’da aç", open_desk: "Claude uygulamasında aç",
+    open_note: "İstek yazılı halde açılır, çalıştırmak için Enter’a bas. Bir şey açılmadıysa aşağıdan kopyala.",
     path_mob_p: "Komutu Claude Code kullandığın bilgisayara gönder.", other_ways: "Node yok mu? Diğer yollar",
     alt_sh: "macOS / Linux, Node gerekmez:", alt_ps: "Windows PowerShell, Node gerekmez:", alt_cc: "Claude Code’da plugin’i ekle, sonra /wrapped:wrapped yaz",
     send_pc: "Komutu bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude: bunu bilgisayarında çalıştır", send_body: "Bilgisayarında bir terminal aç ve yapıştır:",
@@ -1648,18 +1652,7 @@ document.addEventListener("click", async e => {
   if (act === "copycap") { if (await copyText(imageCaption())) flash(t("copied")); }
   if (act === "copyagent") {
     e.preventDefault();
-    const origin = location.origin;
-    const request = lang === "tr"
-      ? "Wrapped for Claude hikâyemi bu bilgisayarın tarayıcısında aç. İşletim sistemime uygun komutu çalıştır. Sohbete kişisel verileri veya hikâye adresini yazma. Uzak bir oturumdaysan kurulum bağlantısını göster."
-      : "Open my Wrapped for Claude story in this computer's browser. Run the command for my operating system. Keep my usage data and personal story URL out of chat. In a remote session, show me the setup link.";
-    const text = [
-      request,
-      `Node 18+ (any OS): npx wrapped-for-claude --agent`,
-      `macOS / Linux: curl -fsSL ${origin}/install.sh | sh -s -- --agent`,
-      `Windows PowerShell: & ([ScriptBlock]::Create((irm ${origin}/install.ps1))) -Agent`,
-      `${origin}/llms.txt`,
-    ].join("\n\n");
-    if (await copyText(text)) flash(t("copied"));
+    if (await copyText(agentRequest())) flash(t("copied"));
     else location.assign(b.href);
   }
   if (act === "sendpc") {
@@ -2029,6 +2022,20 @@ const commands = () => ({
   mkt: "/plugin marketplace add DogukanK/wrapped-for-claude",
   plug: "/plugin install wrapped@kurnaz-dev",
 });
+// What "Copy for Claude Code" copies and the open-in-Claude links prefill: the agent runs it after the person presses Enter.
+function agentRequest() {
+  const origin = location.origin;
+  const request = lang === "tr"
+    ? "Wrapped for Claude hikâyemi bu bilgisayarın tarayıcısında aç. İşletim sistemime uygun komutu çalıştır. Sohbete kişisel verileri veya hikâye adresini yazma. Uzak bir oturumdaysan kurulum bağlantısını göster."
+    : "Open my Wrapped for Claude story in this computer's browser. Run the command for my operating system. Keep my usage data and personal story URL out of chat. In a remote session, show me the setup link.";
+  return [
+    request,
+    `Node 18+ (any OS): npx wrapped-for-claude --agent`,
+    `macOS / Linux: curl -fsSL ${origin}/install.sh | sh -s -- --agent`,
+    `Windows PowerShell: & ([ScriptBlock]::Create((irm ${origin}/install.ps1))) -Agent`,
+    `${origin}/llms.txt`,
+  ].join("\n\n");
+}
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
@@ -2039,6 +2046,10 @@ function applyLang() {
   const win = /Windows/i.test(navigator.userAgent);
   const cmd = commands();
   document.querySelectorAll("[data-cmd]").forEach(el => { el.textContent = cmd[el.dataset.cmd]; });
+  // Documented deep links: the Claude Code CLI (code.claude.com/docs/en/deep-links) and the desktop app's Code tab.
+  const q = encodeURIComponent(agentRequest());
+  $("open_cli").href = `claude-cli://open?q=${q}`;
+  $("open_desk").href = `claude://code/new?q=${q}`;
   if (LOCKED) {
     const site = /^https?:\/\/[^\s"'<>]+$/.test(LOCAL_SITE) ? LOCAL_SITE.replace(/\/+$/, "") : "https://wrapped.kurnaz.dev";
     $("lock_p").textContent = t("lock_p");
