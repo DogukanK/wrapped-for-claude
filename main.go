@@ -720,6 +720,7 @@ func (sv *server) routes() http.Handler {
 	mux.HandleFunc("GET /install.sh", sv.handleInstall)
 	mux.HandleFunc("GET /install.ps1", sv.handleInstall)
 	mux.HandleFunc("GET /dl/{file}", sv.handleDL)
+	mux.HandleFunc("GET /dl/{sum}/{file}", sv.handleDL)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, "ok") })
 	files := http.FileServer(http.FS(sv.static))
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {

@@ -56,4 +56,20 @@ func TestDownloads(t *testing.T) {
 			t.Errorf("%s must not be served", p)
 		}
 	}
+
+	sum := "ABC123"
+	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(sum+"  wrapped-linux-amd64\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if rec := get("/dl/wrapped-linux-amd64"); rec.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("unversioned download must be revalidated, got %q", rec.Header().Get("Cache-Control"))
+	}
+	if rec := get("/dl/abc123/wrapped-linux-amd64"); rec.Code != http.StatusOK || rec.Body.String() != "bin" || !strings.Contains(rec.Header().Get("Cache-Control"), "immutable") {
+		t.Errorf("versioned download: %d %q %q", rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
+	}
+	for _, p := range []string{"/dl/abc124/wrapped-linux-amd64", "/dl/abc123/SHA256SUMS", "/dl/abc123/secret.txt", "/dl/abc123/wrapped-darwin-arm64"} {
+		if rec := get(p); rec.Code != http.StatusNotFound {
+			t.Errorf("%s: want 404, got %d", p, rec.Code)
+		}
+	}
 }

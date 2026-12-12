@@ -17,7 +17,6 @@ New-Item -ItemType Directory -Path $dir | Out-Null
 try {
   $exe = Join-Path $dir "wrapped.exe"
   Write-Host "Downloading $name from $Origin ..."
-  Invoke-WebRequest -UseBasicParsing -Uri "$Origin/dl/$name" -OutFile $exe
   $sums = (Invoke-WebRequest -UseBasicParsing -Uri "$Origin/dl/SHA256SUMS").Content
   if ($sums -is [byte[]]) { $sums = [Text.Encoding]::ASCII.GetString($sums) }
   $want = ""
@@ -25,6 +24,9 @@ try {
     $f = $line.Trim() -split "\s+"
     if ($f.Count -eq 2 -and $f[1] -eq $name) { $want = $f[0].ToLower() }
   }
+  if (-not $want) { throw "No checksum for $name on $Origin, so nothing was downloaded." }
+  # The checksum in the address names this exact build, so caches on the way can keep it.
+  Invoke-WebRequest -UseBasicParsing -Uri "$Origin/dl/$want/$name" -OutFile $exe
   $got = (Get-FileHash -Algorithm SHA256 -Path $exe).Hash.ToLower()
   if (-not $want -or $want -ne $got) { throw "The download does not match its checksum, so it was not run." }
   $wrappedArgs = @()

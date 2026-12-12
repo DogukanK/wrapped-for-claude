@@ -18,10 +18,26 @@ var dlFiles = map[string]bool{
 	"SHA256SUMS":                true,
 }
 
+// dlSum returns name's checksum from the SHA256SUMS in the -dl folder, or "" when it has none.
+func (sv *server) dlSum(name string) string {
+	sums, err := os.ReadFile(filepath.Join(sv.dlDir, "SHA256SUMS"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(sums), "\n") {
+		if f := strings.Fields(line); len(f) == 2 && f[1] == name {
+			return strings.ToLower(f[0])
+		}
+	}
+	return ""
+}
+
 // handleDL serves one prebuilt program, or the checksum list, from the folder given with -dl.
+// /dl/{sha256}/{file} names the exact build, so caches may keep it for good; /dl/{file} always means the
+// current build and must be checked again on every request, or a cache could pair it with newer SHA256SUMS.
 func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
-	name := r.PathValue("file")
-	if sv.dlDir == "" || !dlFiles[name] {
+	name, sum := r.PathValue("file"), r.PathValue("sum")
+	if sv.dlDir == "" || !dlFiles[name] || (sum != "" && (name == "SHA256SUMS" || sum != sv.dlSum(name))) {
 		http.NotFound(w, r)
 		return
 	}
@@ -42,7 +58,11 @@ func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	}
-	w.Header().Set("Cache-Control", "no-cache")
+	if sum != "" {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	} else {
+		w.Header().Set("Cache-Control", "no-cache")
+	}
 	http.ServeContent(w, r, name, st.ModTime(), f)
 }
 

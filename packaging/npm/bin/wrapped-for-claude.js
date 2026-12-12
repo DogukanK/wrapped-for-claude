@@ -28,10 +28,13 @@ async function main() {
   if (!OS || !ARCH || (OS === "windows" && ARCH !== "amd64")) fail(`No build for ${process.platform}/${process.arch}. Open ${ORIGIN} in your browser instead.`);
   const name = `wrapped-${OS}-${ARCH}${OS === "windows" ? ".exe" : ""}`;
   console.log(`Downloading ${name} from ${ORIGIN} ...`);
-  const [bin, sums] = await Promise.all([get(`${ORIGIN}/dl/${name}`), get(`${ORIGIN}/dl/SHA256SUMS`)]);
+  const sums = await get(`${ORIGIN}/dl/SHA256SUMS`);
   const want = sums.toString("ascii").split("\n").map(l => l.trim().split(/\s+/)).find(f => f.length === 2 && f[1] === name);
+  if (!want) fail(`No checksum for ${name} on ${ORIGIN}, so nothing was downloaded.`);
+  // The checksum in the address names this exact build, so caches on the way can keep it.
+  const bin = await get(`${ORIGIN}/dl/${want[0].toLowerCase()}/${name}`);
   const got = createHash("sha256").update(bin).digest("hex");
-  if (!want || want[0].toLowerCase() !== got) fail("The download does not match its checksum, so it was not run.");
+  if (want[0].toLowerCase() !== got) fail("The download does not match its checksum, so it was not run.");
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrapped-"));
   const exe = path.join(dir, OS === "windows" ? "wrapped.exe" : "wrapped");

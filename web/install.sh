@@ -33,9 +33,14 @@ trap 'rm -rf "$dir"' EXIT
 trap 'exit 130' INT TERM
 
 echo "Downloading $name from $ORIGIN ..."
-curl -fsSL "$ORIGIN/dl/$name" -o "$dir/wrapped"
 curl -fsSL "$ORIGIN/dl/SHA256SUMS" -o "$dir/SHA256SUMS"
 want=$(awk -v n="$name" '$2 == n { print $1 }' "$dir/SHA256SUMS")
+if [ -z "$want" ]; then
+  echo "No checksum for $name on $ORIGIN, so nothing was downloaded." >&2
+  exit 1
+fi
+# The checksum in the address names this exact build, so caches on the way can keep it.
+curl -fsSL "$ORIGIN/dl/$want/$name" -o "$dir/wrapped"
 if command -v sha256sum >/dev/null 2>&1; then
   got=$(sha256sum "$dir/wrapped" | awk '{ print $1 }')
 else
