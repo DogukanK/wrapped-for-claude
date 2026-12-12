@@ -80,7 +80,7 @@ const T = {
     sh_open: "Share", sh_title: "Share your card", fmt_post: "Post · 4:5", fmt_story: "Story · 9:16", sh_caption: "Caption", sh_copycap: "Copy caption", sh_img_h: "Post the image", sh_link_h: "Post with a link",
     sh_link_note: "The link previews your standard card with its display name, totals and badges.", sh_link_clip: "If your browser allows it, the selected image is also copied so you can paste it in the composer.", sh_copyimg: "Copy image", sh_imgcopied: "Image copied. Paste it into your post.", sh_image_fail: "Could not prepare or copy the image.",
     sh_ig: "Instagram Story", sh_ig_tip: "Story image saved and caption copied. Open Instagram, add the image to your story and paste the caption.", sh_saved: "Saved to your downloads.", sh_working: "Publishing your card…",
-    sh_manage: "Keep access to delete this link", sh_popup: "Your browser blocked the new tab. Allow pop-ups or copy the link.", sh_open_net: "Open {net}", sh_live: "Your card is live", sh_readme: "Copy for GitHub README", sh_readme_tip: "Paste it into your GitHub profile README to show your card there.", sh_cmp_h: "Compare with a friend", sh_more: "Share image…", sh_private: "Image only. Nothing is uploaded.",
+    sh_manage: "Keep access to delete this link", sh_popup: "Your browser blocked the new tab. Allow pop-ups or copy the link.", sh_open_net: "Open {net}", sh_live: "Your card is live", sh_readme: "Copy for GitHub README", sh_readme_tip: "Paste it into your GitHub profile README to show your card there.", sh_cmp_h: "Compare with a friend", sh_more: "Share image…", sh_link_native: "On this phone your image, caption and link go out together.", sh_pick: "Pick {net} in the menu to post your card.", sh_tap_again: "Your link is ready. Tap {net} again to share.", sh_post_saved: "Image saved. Attach it to your post.", sh_private: "Image only. Nothing is uploaded.",
     st_story_k: "My {year} with Claude", st_story_cta: "Make yours at {site}",
     s_apps_k: "Where you ran Claude Code", s_apps_h: "{k} places, {n} sessions.", s_apps_h1: "All in {app}.", app: { c: "Terminal", d: "Desktop app", w: "Cowork", i: "IDE", s: "SDK & automations" },
     launches: "Launched {n} times", sides: "{n} side sessions", app_turns: "{n} turns in the app",
@@ -226,7 +226,7 @@ const T = {
     sh_open: "Paylaş", sh_title: "Kartını paylaş", fmt_post: "Gönderi · 4:5", fmt_story: "Hikâye · 9:16", sh_caption: "Açıklama", sh_copycap: "Açıklamayı kopyala", sh_img_h: "Görseli paylaş", sh_link_h: "Linkle paylaş",
     sh_link_note: "Link önizlemesinde standart kartın, görünen adın, toplamların ve rozetlerin yer alır.", sh_link_clip: "Tarayıcın izin verirse seçtiğin görsel de kopyalanır. Gönderiye yapıştırabilirsin.", sh_copyimg: "Görseli kopyala", sh_imgcopied: "Görsel kopyalandı. Gönderine yapıştır.", sh_image_fail: "Görsel hazırlanamadı veya kopyalanamadı.",
     sh_ig: "Instagram Hikâye", sh_ig_tip: "Hikâye görseli kaydedildi, açıklama kopyalandı. Instagram'ı aç, görseli hikâyene ekle ve açıklamayı yapıştır.", sh_saved: "İndirilenler'e kaydedildi.", sh_working: "Kartın yayınlanıyor…",
-    sh_manage: "Bu linki daha sonra silebilmek için aç", sh_popup: "Tarayıcın yeni sekmeyi engelledi. Açılır pencerelere izin ver veya linki kopyala.", sh_open_net: "{net} aç", sh_live: "Kartın yayında", sh_readme: "GitHub README için kopyala", sh_readme_tip: "GitHub profil README'ne yapıştır, kartın orada görünsün.", sh_cmp_h: "Bir arkadaşınla karşılaştır", sh_more: "Görseli paylaş…", sh_private: "Sadece görsel. Hiçbir şey yüklenmez.",
+    sh_manage: "Bu linki daha sonra silebilmek için aç", sh_popup: "Tarayıcın yeni sekmeyi engelledi. Açılır pencerelere izin ver veya linki kopyala.", sh_open_net: "{net} aç", sh_live: "Kartın yayında", sh_readme: "GitHub README için kopyala", sh_readme_tip: "GitHub profil README'ne yapıştır, kartın orada görünsün.", sh_cmp_h: "Bir arkadaşınla karşılaştır", sh_more: "Görseli paylaş…", sh_link_native: "Bu telefonda görselin, açıklaman ve linkin birlikte gider.", sh_pick: "Kartını paylaşmak için menüden {net} seç.", sh_tap_again: "Linkin hazır. Paylaşmak için tekrar {net} düğmesine dokun.", sh_post_saved: "Görsel kaydedildi. Gönderine ekle.", sh_private: "Sadece görsel. Hiçbir şey yüklenmez.",
     st_story_k: "Claude'la {year}", st_story_cta: "Seninkini çıkar: {site}",
     s_apps_k: "Claude Code'u nerede çalıştırdın", s_apps_h: "{k} yer, {n} oturum.", s_apps_h1: "Hepsi {app} içinde.", app: { c: "Terminal", d: "Masaüstü uygulaması", w: "Cowork", i: "IDE", s: "SDK ve otomasyon" },
     launches: "{n} kez açtın", sides: "{n} yan oturum", app_turns: "Uygulamada {n} tur",
@@ -1459,7 +1459,7 @@ const DELETE_TOKEN = /^[a-z0-9]{24}$/;
 const HOME = () => (LOCAL ? "https://" + PUBLIC_HOST : SERVER ? location.origin : "");
 const defaultCaption = S => shareText(S).replace(/:\s*$/, ".") + " #ClaudeWrapped";
 const caption = () => ($("cap") ? $("cap").value : CAP ?? defaultCaption(currentShare())).trim();
-const imageCaption = () => [caption(), HOME()].filter(Boolean).join(" ");
+const imageCaption = () => [caption(), LINK ? LINK.url : HOME()].filter(Boolean).join(" ");
 // Where each network takes a link and text. Networks that only take a link get the caption pasted by the person.
 const shareHref = (k, url, tx) => {
   const u = encodeURIComponent(url), q = encodeURIComponent(tx), both = encodeURIComponent(tx + " " + url);
@@ -1473,6 +1473,8 @@ const NETS = [["x", "X", "#000"], ["linkedin", "LinkedIn", "#0a66c2"], ["reddit"
 const platformIcon = k => `<img class="net-icon" alt="" src="/social/${k}.png" width="24" height="24">`;
 const imageClipboard = () => !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
 const nativeImageShare = () => !!(navigator.share && navigator.canShare);
+// Phones attach the card itself through the system share menu; web intents can only carry text and a link.
+const touchShare = () => nativeImageShare() && matchMedia("(pointer: coarse)").matches;
 function linkPanel(url, S, id) {
   const tx = shareText(S, 0);
   return `<div class="linkbox"><code>${esc(url)}</code><button class="ghost" type="button" data-act="copylink" data-url="${esc(url)}">${te("sh_copy")}</button></div>
@@ -1492,18 +1494,20 @@ function sheetHTML() {
       <div class="seg" role="group">${["post", "story"].map(f => `<button type="button" data-act="fmt" data-v="${f}" aria-pressed="${FMT === f}">${te("fmt_" + f)}</button>`).join("")}</div>
       ${native ? `<button class="btn sh-primary" type="button" data-act="native" disabled>${te("sh_more")}</button>` : ""}</div>
     <div class="sh-main">
-      <label class="fld"><span>${te("sh_name")}</span><input id="nick" maxlength="24" autocomplete="nickname" value="${esc(NICK)}"${LINK || publishing ? " readonly" : ""}></label>
-      <label class="fld"><span>${te("sh_caption")}</span><textarea id="cap" rows="3" maxlength="280">${esc(CAP ?? defaultCaption(S))}</textarea></label>
-      <button class="textbtn" type="button" data-act="copycap">${te("sh_copycap")}</button>
-      <h3>${te("sh_img_h")}<small>${te("sh_private")}</small></h3>
+      <div class="sh-edit">
+        <label class="fld"><span>${te("sh_name")}</span><input id="nick" maxlength="24" autocomplete="nickname" value="${esc(NICK)}"${LINK || publishing ? " readonly" : ""}></label>
+        <label class="fld"><span>${te("sh_caption")}</span><textarea id="cap" rows="3" maxlength="280">${esc(CAP ?? defaultCaption(S))}</textarea></label>
+        <button class="textbtn" type="button" data-act="copycap">${te("sh_copycap")}</button>
+      </div>
+      <div class="sh-sec sh-img"><h3>${te("sh_img_h")}<small>${te("sh_private")}</small></h3>
       <div class="dests">
         ${dest("img", t("sh_img"), "↓", "#121212")}
         ${imageClipboard() ? dest("copyimg", t("sh_copyimg"), "⧉", "#2449ff") : ""}
         ${dest("ig", t("sh_ig"), "", "linear-gradient(45deg,#b84607,#a01d6e,#4f5bd5)", native ? "disabled" : "", "instagram")}
-      </div>
-      ${linkOK ? `<h3>${te("sh_link_h")}</h3><p class="small">${te("sh_link_note")}${imageClipboard() ? " " + te("sh_link_clip") : ""}</p>
+      </div></div>
+      ${linkOK ? `<div class="sh-sec sh-link"><h3>${te("sh_link_h")}</h3><p class="small">${touchShare() ? te("sh_link_native") : te("sh_link_note") + (imageClipboard() ? " " + te("sh_link_clip") : "")}</p>
       <div class="dests">${NETS.map(([k, n, c]) => dest("post", n, "", c, `data-net="${k}"`, k)).join("")}${dest("copylink", t("sh_copy"), "⛓", "#d4ff3a;color:#121212")}</div>
-      <div id="pub"></div>
+      <div id="pub"></div></div>
       <details class="cmp"><summary>${te("sh_cmp_h")}</summary><div class="cmpbox"><input id="cmpurl" type="url" inputmode="url" autocomplete="off" placeholder="${te("cmp_ph")}" aria-label="${te("cmp_ph")}"><button class="btn" type="button" data-act="cmp">${te("cmp_btn")}</button></div></details>` : ""}
       <p class="small" id="shmsg" aria-live="polite"></p>
     </div>
@@ -1684,9 +1688,11 @@ document.addEventListener("click", async e => {
     const entry = fileForCard(f);
     let file;
     try { file = entry.file || await entry.ready; } catch { note(t("sh_image_fail"), true); return; }
-    if ((act === "native" || act === "ig") && nativeImageShare() && navigator.canShare({ files: [file] })) {
+    // Instagram drops the image when text comes along, so only the general share carries the caption.
+    const data = act === "native" ? { files: [file], text: imageCaption() } : { files: [file] };
+    if ((act === "native" || act === "ig") && nativeImageShare() && navigator.canShare(data)) {
       try {
-        await navigator.share({ files: [file] });
+        await navigator.share(data);
         return;
       } catch (err) {
         if (err.name === "AbortError") return;
@@ -1700,6 +1706,27 @@ document.addEventListener("click", async e => {
     const copied = await copyCardImage();
     note(t(copied ? "sh_imgcopied" : "sh_image_fail"), !copied);
   }
+  if (act === "post" && touchShare()) {
+    const net = b.dataset.net, label = NETS.find(n => n[0] === net)[1];
+    b.disabled = true;
+    try {
+      const entry = fileForCard(FMT), file = entry.file || await entry.ready;
+      const data = { files: [file], text: [caption(), (await ensureLink()).url].filter(Boolean).join(" ") };
+      if (navigator.canShare(data)) {
+        note(t("sh_pick", { net: label }));
+        try { await navigator.share(data); note(""); return; } catch (err) {
+          if (err.name === "AbortError") { note(""); return; }
+          // Publishing took long enough for the tap to expire; the link is cached now, so a second tap shares at once.
+          if (err.name === "NotAllowedError") { note(t("sh_tap_again", { net: label })); return; }
+        }
+      }
+    } catch (err) {
+      note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true);
+      return;
+    } finally {
+      b.disabled = false;
+    }
+  }
   if (act === "post") {
     const net = b.dataset.net, text = caption(), copied = copyCardImage();
     const tab = window.open("about:blank", "_blank");
@@ -1708,7 +1735,9 @@ document.addEventListener("click", async e => {
     b.disabled = true;
     try {
       tab.location.href = shareHref(net, (await ensureLink()).url, text);
+      // Intents carry only text and a link, so the card goes along on the clipboard, or as a download to attach.
       if (await copied) note(t("sh_imgcopied"));
+      else { const entry = fileForCard(FMT), file = entry.file || await entry.ready; download(file, file.name); note(t("sh_post_saved")); }
     } catch (err) {
       tab.close();
       note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true);
