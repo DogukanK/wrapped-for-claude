@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { commandNames, compactSummary, scanClaude } from '../plugin-directory/mcp/scan.mjs';
 
-const here = new URL('..', import.meta.url).pathname;
+const here = fileURLToPath(new URL('..', import.meta.url));
 
 test('matches scan.go on testdata', async () => {
   assert.equal(new Date(0).getTimezoneOffset(), 0, 'run with TZ=UTC, as the Go golden test does');

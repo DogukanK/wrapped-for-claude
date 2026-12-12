@@ -10,8 +10,10 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 
 export const PUBLIC = 'https://wrapped.kurnaz.dev';
-const MIN = 60e3;
-const IDLE = 10 * MIN; // gaps longer than this do not count as active time
+// Instants are whole microseconds since 1970, so gaps compare as exactly as Go's nanosecond times do for the
+// millisecond and microsecond timestamps Claude Code writes. Durations of work are counted in milliseconds.
+const US_MIN = 60e6, MS_MIN = 60e3;
+const IDLE = 10 * US_MIN; // gaps longer than this do not count as active time
 const MAX_LINK = 60000; // the longest address handed to a browser
 
 // ---------- Reading JSON the way Go's encoding/json does ----------
@@ -110,7 +112,8 @@ const lineText = b => b.toString('utf8', 0, b.length && b[b.length - 1] === 13 ?
 const RFC3339 = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/;
 const daysIn = (y, m) => new Date(Date.UTC(2000, m, 0)).getUTCDate() - (m === 2 && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 1 : 0);
 
-// parseTime reads an RFC 3339 time, as time.Parse(time.RFC3339Nano) does, to milliseconds; null if it isn't one.
+// parseTime reads an RFC 3339 time, as time.Parse(time.RFC3339Nano) does, to microseconds; null if it isn't one.
+// shortcut: digits after the microseconds are dropped, which matters only for timestamps written in nanoseconds.
 function parseTime(s) {
   const m = typeof s === 'string' ? RFC3339.exec(s) : null;
   if (!m) return null;
@@ -118,24 +121,25 @@ function parseTime(s) {
   if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo) || h > 23 || mi > 59 || se > 59) return null;
   const dt = new Date(0);
   dt.setUTCFullYear(y, mo - 1, d);
-  dt.setUTCHours(h, mi, se, Number((m[7] || '').padEnd(3, '0').slice(0, 3)));
-  let t = dt.getTime();
+  const frac = (m[7] || '').padEnd(6, '0');
+  dt.setUTCHours(h, mi, se, Number(frac.slice(0, 3)));
+  let t = dt.getTime() * 1000 + Number(frac.slice(3, 6));
   if (m[8] !== 'Z') {
     const oh = Number(m[10]), om = Number(m[11]);
     if (oh > 23 || om > 59) return null;
-    t -= (m[9] === '-' ? -1 : 1) * (oh * 60 + om) * MIN;
+    t -= (m[9] === '-' ? -1 : 1) * (oh * 60 + om) * US_MIN;
   }
   return t;
 }
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
-// day and stamp use this computer's time zone, like time.Local in scan.go.
+// day and stamp take microseconds and use this computer's time zone, like time.Local in scan.go.
 function day(t) {
-  const d = new Date(t);
+  const d = new Date(Math.floor(t / 1000));
   return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 function stamp(t) {
-  const d = new Date(t);
+  const d = new Date(Math.floor(t / 1000));
   return `${day(t)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
@@ -175,7 +179,7 @@ class Sess {
   endTurn(d, work) {
     if (this.turnMs > 0) {
       work.ms += this.turnMs;
-      d.longestTurn = Math.max(d.longestTurn, Math.trunc(this.turnMs / MIN));
+      d.longestTurn = Math.max(d.longestTurn, Math.trunc(this.turnMs / MS_MIN));
     }
     this.turnStart = this.turnLast = null;
     this.turnMs = 0;
@@ -183,7 +187,7 @@ class Sess {
 
   turnStep(t) {
     if (this.turnStart === null || !(t > this.turnLast)) return;
-    if (t - this.turnLast <= IDLE) this.turnMs += t - this.turnLast;
+    if (t - this.turnLast <= IDLE) this.turnMs += Math.trunc((t - this.turnLast) / 1000); // whole milliseconds per gap, as in Go
     this.turnLast = t;
   }
 
@@ -232,11 +236,11 @@ export async function scanClaude(dir, appDir) {
       // History only: estimate one minute of attention per prompt plus the short gaps between them.
       s.first = s.historyFirst;
       s.prompts = s.historyPrompts;
-      s.active = s.historyActive + s.historyPrompts * MIN;
+      s.active = s.historyActive + s.historyPrompts * US_MIN;
       src = s.app === 'd' && !s.historyHasFirst ? 'd' : 'h';
     }
     if (s.first === null) continue;
-    agg.sessions.push({ start: stamp(s.first), prompts: s.prompts, tools: s.tools, mins: Math.floor((s.active + MIN / 2) / MIN), src, app: s.app });
+    agg.sessions.push({ start: stamp(s.first), prompts: s.prompts, tools: s.tools, mins: Math.floor((s.active + US_MIN / 2) / US_MIN), src, app: s.app });
   }
   agg.sessions.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : b.prompts - a.prompts || b.tools - a.tools));
   if (agg.sessions.length && (agg.first === '' || agg.sessions[0].start.slice(0, 10) < agg.first)) agg.first = agg.sessions[0].start.slice(0, 10);
@@ -318,7 +322,7 @@ function scanConfig(dir, agg, x) {
   const n = buddyName(best.companion.name);
   if (n) {
     x.buddy = n;
-    if (best.companion.hatchedAt > 0) x.buddyDay = day(best.companion.hatchedAt);
+    if (best.companion.hatchedAt > 0) x.buddyDay = day(best.companion.hatchedAt * 1000);
   }
   for (const f of [best.firstStartTime, best.claudeCodeFirstTokenDate]) {
     const t = parseTime(f);
@@ -401,7 +405,7 @@ function readAppIndex(dir) {
       continue;
     }
     out.push(r);
-    const from = day(r.createdAt), to = day(Math.max(r.createdAt, r.lastActivityAt));
+    const from = day(r.createdAt * 1000), to = day(Math.max(r.createdAt, r.lastActivityAt) * 1000);
     if (row.from === '' || from < row.from) row.from = from;
     if (to > row.to) row.to = to;
   }
@@ -427,7 +431,7 @@ function scanDesktop(dir, x, sess) {
     if (!s) sess.set(r.cliSessionId, (s = new Sess()));
     if (s.app === '') s.app = 'd';
     if (!s.fromTranscript && !s.historyHasFirst) {
-      s.historyFirst = r.createdAt;
+      s.historyFirst = r.createdAt * 1000;
       s.historyPrompts = Math.max(1, r.completedTurns);
     }
   }
@@ -492,7 +496,7 @@ async function scanHistory(p, get, projects) {
     await eachLine(fh, line => {
       const h = parseAs(line, { timestamp: 'i', project: 's', sessionId: 's' });
       if (h === BAD || h.timestamp <= 0) return;
-      const t = h.timestamp;
+      const t = h.timestamp * 1000;
       // Older history lines carry no session: one session per project per day.
       const sid = h.sessionId || `h:${h.project}:${day(t)}`;
       if (h.project) projects.add(h.project);
@@ -711,8 +715,8 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
   for (const s of touched.values()) s.endTurn(d, work);
   d.planMode += planSess.size;
   d.prs += prs.size;
-  d.workMins += Math.trunc(work.ms / MIN);
-  d.thinkMins += Math.trunc(thinkMs / MIN);
+  d.workMins += Math.trunc(work.ms / MS_MIN);
+  d.thinkMins += Math.trunc(thinkMs / MS_MIN);
   row.n = files;
   row.status = files === 0 && bad > 0 ? 'error' : 'ok';
   if (lo === null) return row;
@@ -796,7 +800,7 @@ export function compactSummary(agg) {
   }
   if (y0 === 0) y0 = new Date().getFullYear();
   const jan1 = Date.UTC(y0, 0, 1);
-  const c = { v: 3, y0, s: agg.sessions.map(s => [(wall(s.start) - jan1) / MIN, s.prompts, s.tools, s.mins, s.src, s.app || '']), tools: agg.tools, models: agg.models, outTok: agg.outTok, projects: agg.projects };
+  const c = { v: 3, y0, s: agg.sessions.map(s => [(wall(s.start) - jan1) / MS_MIN, s.prompts, s.tools, s.mins, s.src, s.app || '']), tools: agg.tools, models: agg.models, outTok: agg.outTok, projects: agg.projects };
   for (const k of ['daily', 'first', 'detail', 'extras']) if (agg[k] !== undefined) c[k] = agg[k];
   return Buffer.from(JSON.stringify(c));
 }

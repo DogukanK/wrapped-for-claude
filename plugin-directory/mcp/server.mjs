@@ -58,6 +58,9 @@ async function handle(line) {
   }
 }
 
+// Exit through process.exit when Claude Code stops the server, so scan.mjs still removes the page it just wrote.
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => process.exit(0));
+
 let buf = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', chunk => {
