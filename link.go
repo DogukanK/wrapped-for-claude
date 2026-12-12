@@ -18,12 +18,15 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
+	"unicode"
 
 	"rsc.io/qr"
 )
@@ -394,7 +397,7 @@ func (lr *linkRun) howToGetLink() string {
 		return ":\n\n    " + lr.link + "\n"
 	}
 	if lr.interactive {
-		return ": type l and Enter to print it, or p for a short one."
+		return ": press l to print it, or p for a short one."
 	}
 	return ": run this again with --phone for a short one."
 }
@@ -456,7 +459,7 @@ func runLink(lr *linkRun, tz teaser, hasTeaser bool, phoneNow bool, stdin *bufio
 		if len(lr.link) <= 2000 {
 			fmt.Println("  Open this link on your own computer:\n\n    " + lr.link)
 		} else if lr.interactive {
-			fmt.Println("  Type p and Enter for a short link and QR code to open it on your own computer or phone.")
+			fmt.Println("  Press p for a short link and QR code to open it on your own computer or phone.")
 		} else {
 			fmt.Println("  Run this again with --phone for a short link to open on your own computer or phone.")
 		}
@@ -478,13 +481,44 @@ func runLink(lr *linkRun, tz teaser, hasTeaser bool, phoneNow bool, stdin *bufio
 		}
 		return
 	}
+	// Keys act as soon as they are pressed. Where the terminal can't do that, each key still works followed by Enter.
+	restore := keyMode(os.Stdin)
+	if restore != nil {
+		defer restore()
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+		defer signal.Stop(sig)
+		go func() {
+			if _, ok := <-sig; ok {
+				restore()
+				os.Exit(130)
+			}
+		}()
+	}
 	lr.menu()
 	for {
-		line, err := stdin.ReadString('\n')
-		if err != nil {
-			break
+		var key string
+		if restore != nil {
+			r, _, err := stdin.ReadRune()
+			if err != nil {
+				break
+			}
+			switch {
+			case r == '\r' || r == '\n':
+				key = ""
+			case unicode.IsLetter(r):
+				key = strings.ToLower(string(r))
+			default: // the rest of an arrow key and the like
+				continue
+			}
+		} else {
+			line, err := stdin.ReadString('\n')
+			if err != nil {
+				break
+			}
+			key = strings.ToLower(strings.TrimSpace(line))
 		}
-		switch strings.ToLower(strings.TrimSpace(line)) {
+		switch key {
 		case "":
 			if lr.canOpen {
 				lr.open("Opening it again.")
