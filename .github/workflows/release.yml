@@ -1,6 +1,6 @@
 name: release
-# To release: set packaging/npm/package.json to the new version, push, then push a signed vX.Y.Z tag.
-# The tag makes the GitHub release and then publishes the same version of the npm launcher.
+# To release, push a signed vX.Y.Z tag; the tag is the version. CI makes the GitHub release, publishes the
+# npm launcher at that version, then records the version in packaging/npm/package.json on main.
 on:
   push:
     tags: ["v*"]
@@ -13,11 +13,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: npm launcher version matches the tag
+      - name: Tag is a version
         run: |
-          have=$(node -p 'require("./packaging/npm/package.json").version')
-          if [ "v$have" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::packaging/npm/package.json is $have but the tag is $GITHUB_REF_NAME"
+          if ! printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::$GITHUB_REF_NAME is not a vX.Y.Z tag"
             exit 1
           fi
       - uses: actions/setup-go@v7
@@ -61,9 +60,32 @@ jobs:
       - name: Publish the npm launcher
         working-directory: packaging/npm
         run: |
-          v=$(node -p 'require("./package.json").version')
+          v=${GITHUB_REF_NAME#v}
+          npm version "$v" --no-git-tag-version --allow-same-version
           if npm view "wrapped-for-claude@$v" version >/dev/null 2>&1; then
             echo "wrapped-for-claude@$v is already on npm"
             exit 0
           fi
           npm publish --provenance --access public
+  record:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the version commit to main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Record the version on main
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          # Only the version line changes, so the file keeps its layout.
+          sed -i -E "s/(\"version\": *\")[^\"]*\"/\1$v\"/" packaging/npm/package.json
+          if git diff --quiet; then
+            echo "main already says $v"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Record npm launcher $v"
+          git push origin HEAD:main
