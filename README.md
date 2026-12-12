@@ -183,7 +183,8 @@ of `-data`.
 
 `packaging/npm` contains the Node launcher behind `npx wrapped-for-claude`, `packaging/homebrew/formula.sh vX.Y.Z`
 generates a formula for a tagged release, `plugin/` contains the Claude Code plugin that adds `/wrapped:wrapped`, and `plugin-directory/` the
-edition submitted to the Claude plugin directory, which only explains and links and runs nothing.
+edition submitted to the Claude plugin directory, which does the same scan in JavaScript (`plugin-directory/mcp/scan.mjs`,
+kept in step with `scan.go` by `test/plugin-scan.test.mjs`) from a local MCP server that needs only Node.js.
 
 `testdata/scan.golden.json` pins the aggregate schema shared by the Go scanner and the page
 (`normalizeCode` in `web/app.js`); `go test ./... -update` rewrites it after an intended change.
