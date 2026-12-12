@@ -1,0 +1,14 @@
+name: Translation
+description: Offer to translate the story into your language.
+labels: [translation, good first issue]
+body:
+  - type: input
+    id: lang
+    attributes:
+      label: Language
+      placeholder: German (de)
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: The strings live in `web/app.js` under `en:` and `tr:`. Copy `en`, translate the values, keep the `{placeholders}`. See CONTRIBUTING.md.

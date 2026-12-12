@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Show off your Wrapped
+    url: https://github.com/DogukanK/wrapped-for-claude/discussions/categories/show-and-tell
+    about: Post your card, your class and your longest streak.
+  - name: Question or idea
+    url: https://github.com/DogukanK/wrapped-for-claude/discussions
+    about: Ask anything or pitch a new slide, badge or class.
+  - name: Security vulnerability
+    url: https://github.com/DogukanK/wrapped-for-claude/security/advisories/new
+    about: Report privately, never in a public issue.

@@ -79,7 +79,7 @@ const T = {
     sh_open: "Share", sh_title: "Share your card", fmt_post: "Post · 4:5", fmt_story: "Story · 9:16", sh_caption: "Caption", sh_copycap: "Copy caption", sh_img_h: "Post the image", sh_link_h: "Post with a link",
     sh_link_note: "The link previews your standard card with its display name, totals and badges.", sh_link_clip: "If your browser allows it, the selected image is also copied so you can paste it in the composer.", sh_copyimg: "Copy image", sh_imgcopied: "Image copied. Paste it into your post.", sh_image_fail: "Could not prepare or copy the image.",
     sh_ig: "Instagram Story", sh_ig_tip: "Story image saved and caption copied. Open Instagram, add the image to your story and paste the caption.", sh_saved: "Saved to your downloads.", sh_working: "Publishing your card…",
-    sh_manage: "Keep access to delete this link", sh_popup: "Your browser blocked the new tab. Allow pop-ups or copy the link.", sh_open_net: "Open {net}", sh_live: "Your card is live", sh_cmp_h: "Compare with a friend", sh_more: "Share image…", sh_private: "Image only. Nothing is uploaded.",
+    sh_manage: "Keep access to delete this link", sh_popup: "Your browser blocked the new tab. Allow pop-ups or copy the link.", sh_open_net: "Open {net}", sh_live: "Your card is live", sh_readme: "Copy for GitHub README", sh_readme_tip: "Paste it into your GitHub profile README to show your card there.", sh_cmp_h: "Compare with a friend", sh_more: "Share image…", sh_private: "Image only. Nothing is uploaded.",
     st_story_k: "My {year} with Claude", st_story_cta: "Make yours at {site}",
     s_apps_k: "Where you ran Claude Code", s_apps_h: "{k} places, {n} sessions.", s_apps_h1: "All in {app}.", app: { c: "Terminal", d: "Desktop app", w: "Cowork", i: "IDE", s: "SDK & automations" },
     launches: "Launched {n} times", sides: "{n} side sessions", app_turns: "{n} turns in the app",
@@ -223,7 +223,7 @@ const T = {
     sh_open: "Paylaş", sh_title: "Kartını paylaş", fmt_post: "Gönderi · 4:5", fmt_story: "Hikâye · 9:16", sh_caption: "Açıklama", sh_copycap: "Açıklamayı kopyala", sh_img_h: "Görseli paylaş", sh_link_h: "Linkle paylaş",
     sh_link_note: "Link önizlemesinde standart kartın, görünen adın, toplamların ve rozetlerin yer alır.", sh_link_clip: "Tarayıcın izin verirse seçtiğin görsel de kopyalanır. Gönderiye yapıştırabilirsin.", sh_copyimg: "Görseli kopyala", sh_imgcopied: "Görsel kopyalandı. Gönderine yapıştır.", sh_image_fail: "Görsel hazırlanamadı veya kopyalanamadı.",
     sh_ig: "Instagram Hikâye", sh_ig_tip: "Hikâye görseli kaydedildi, açıklama kopyalandı. Instagram'ı aç, görseli hikâyene ekle ve açıklamayı yapıştır.", sh_saved: "İndirilenler'e kaydedildi.", sh_working: "Kartın yayınlanıyor…",
-    sh_manage: "Bu linki daha sonra silebilmek için aç", sh_popup: "Tarayıcın yeni sekmeyi engelledi. Açılır pencerelere izin ver veya linki kopyala.", sh_open_net: "{net} aç", sh_live: "Kartın yayında", sh_cmp_h: "Bir arkadaşınla karşılaştır", sh_more: "Görseli paylaş…", sh_private: "Sadece görsel. Hiçbir şey yüklenmez.",
+    sh_manage: "Bu linki daha sonra silebilmek için aç", sh_popup: "Tarayıcın yeni sekmeyi engelledi. Açılır pencerelere izin ver veya linki kopyala.", sh_open_net: "{net} aç", sh_live: "Kartın yayında", sh_readme: "GitHub README için kopyala", sh_readme_tip: "GitHub profil README'ne yapıştır, kartın orada görünsün.", sh_cmp_h: "Bir arkadaşınla karşılaştır", sh_more: "Görseli paylaş…", sh_private: "Sadece görsel. Hiçbir şey yüklenmez.",
     st_story_k: "Claude'la {year}", st_story_cta: "Seninkini çıkar: {site}",
     s_apps_k: "Claude Code'u nerede çalıştırdın", s_apps_h: "{k} yer, {n} oturum.", s_apps_h1: "Hepsi {app} içinde.", app: { c: "Terminal", d: "Masaüstü uygulaması", w: "Cowork", i: "IDE", s: "SDK ve otomasyon" },
     launches: "{n} kez açtın", sides: "{n} yan oturum", app_turns: "Uygulamada {n} tur",
@@ -1596,6 +1596,7 @@ function renderLink() {
   if (nick) nick.readOnly = !!(LINK || publishing); // keep the name matched to the published card
   if (!p) return;
   p.innerHTML = LINK ? `<p class="live"><i></i>${te("sh_live")}</p><div class="linkbox"><code>${esc(LINK.url)}</code><button class="ghost" type="button" data-act="copylink" data-url="${esc(LINK.url)}">${te("sh_copy")}</button><button class="ghost" type="button" data-act="del" data-id="${esc(LINK.id)}">${te("sh_del")}</button></div>
+    <div class="row"><button class="ghost" type="button" data-act="copyreadme" data-url="${esc(LINK.url)}">${te("sh_readme")}</button></div><p class="small">${te("sh_readme_tip")}</p>
     ${managementLink(LINK)}
     ${LINK.total >= 50 ? `<p class="small">${te("pct", { p: LINK.pct, n: fmt(LINK.total) })}</p>${clsLine(LINK.persona, LINK.cls)}` : ""}<p class="small">${te("tw_tip")}</p>` : "";
 }
@@ -1711,6 +1712,10 @@ document.addEventListener("click", async e => {
     let txt;
     try { txt = act === "copylink" ? b.dataset.url || (await ensureLink()).url : (b.previousElementSibling || $("cmd")).textContent; } catch (err) { note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true); return; }
     if (await copyText(txt)) flash(t("copied"), 1500);
+  }
+  if (act === "copyreadme") {
+    const u = b.dataset.url; // origin/w/<id>; the card image lives at origin/og/<id>.png
+    if (await copyText(`[![My year with Claude](${u.replace("/w/", "/og/")}.png)](${u})`)) flash(t("copied"), 1500);
   }
   if (act === "del") {
     const id = b.dataset.id, r = await api("/api/share/" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Delete-Token": store.get("w4c-del-" + id) || "" } });

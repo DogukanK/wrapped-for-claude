@@ -1,0 +1,15 @@
+name: Idea
+description: A new slide, badge, class, card or data source.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the story show?
+      description: Which numbers it needs and where they come from, if you know.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would people want to share it?

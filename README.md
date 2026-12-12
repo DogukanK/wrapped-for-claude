@@ -4,7 +4,22 @@
 
 <p align="center">Your year with Claude and Claude Code as a tap-through story:<br>hours, streaks, tools, badges, a level and a card to share.</p>
 
-<p align="center"><a href="https://wrapped.kurnaz.dev"><b>wrapped.kurnaz.dev</b></a> · <a href="https://wrapped.kurnaz.dev/?demo">Watch the demo</a></p>
+<p align="center">
+  <a href="https://wrapped.kurnaz.dev"><img src="https://img.shields.io/badge/Get_your_Wrapped-wrapped.kurnaz.dev-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Get your Wrapped"></a>
+  <a href="https://wrapped.kurnaz.dev/?demo"><img src="https://img.shields.io/badge/Watch_the_demo-121212?style=for-the-badge&logo=youtubeshorts&logoColor=d4ff3a" alt="Watch the demo"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DogukanK/wrapped-for-claude/actions/workflows/ci.yml"><img src="https://github.com/DogukanK/wrapped-for-claude/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/DogukanK/wrapped-for-claude/releases/latest"><img src="https://img.shields.io/github/v/release/DogukanK/wrapped-for-claude?color=d4ff3a&labelColor=121212" alt="Latest release"></a>
+  <a href="https://www.npmjs.com/package/wrapped-for-claude"><img src="https://img.shields.io/npm/v/wrapped-for-claude?logo=npm&color=d4ff3a&labelColor=121212" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/wrapped-for-claude"><img src="https://img.shields.io/npm/dm/wrapped-for-claude?color=d4ff3a&labelColor=121212" alt="npm downloads"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white&labelColor=121212" alt="Claude Code plugin"></a>
+  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/DogukanK/wrapped-for-claude?logo=go&labelColor=121212" alt="Go version"></a>
+  <a href="#what-leaves-your-machine"><img src="https://img.shields.io/badge/privacy-local--first-d4ff3a?labelColor=121212" alt="Local-first"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DogukanK/wrapped-for-claude?color=d4ff3a&labelColor=121212" alt="MIT license"></a>
+  <a href="https://github.com/DogukanK/wrapped-for-claude/stargazers"><img src="https://img.shields.io/github/stars/DogukanK/wrapped-for-claude?style=social" alt="GitHub stars"></a>
+</p>
 
 <p align="center">
   <img src="docs/terminal.gif" height="400" alt="The command in a terminal: it lists what it found, prints a few headline numbers and opens the story">
@@ -12,6 +27,14 @@
   <img src="docs/story.gif" height="400" alt="The story playing: hours, calendar, busiest day, tools, habits, chat topics, badges, class and the share card">
 </p>
 <p align="center"><sub>Sample data. Videos for sharing: <a href="docs/promo.mp4">16:9</a> · <a href="docs/story.mp4">9:16</a></sub></p>
+
+<p align="center"><b>One command, nothing to sign up for:</b></p>
+
+```bash
+npx wrapped-for-claude
+```
+
+<p align="center"><sub>No Node? <a href="#install">curl, PowerShell and the <code>/wrapped</code> plugin</a> work too. Like it? A ⭐ helps others find it.</sub></p>
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Anthropic or Spotify. "Claude" is a
 > trademark of Anthropic.
@@ -168,6 +191,37 @@ generates a formula for a tagged release, and `plugin/` contains the Claude Code
 - "More active than X%" shows only once 50 wraps are published, and compares only against published wraps.
 - Topic categories and the manners counters are keyword guesses made in the browser.
 - The claude.ai export parser was written against the documented export shape and tested with synthetic files.
+
+## Share yours
+
+Post your card with **#ClaudeWrapped**, or drop it in [Show and tell](https://github.com/DogukanK/wrapped-for-claude/discussions/categories/show-and-tell).
+
+**On your GitHub profile.** After you create a share link, press “Copy for GitHub README” and paste the result
+into your profile README. It looks like this, with your card:
+
+```markdown
+[![My year with Claude](https://wrapped.kurnaz.dev/og/<id>.png)](https://wrapped.kurnaz.dev/w/<id>)
+```
+
+Or add the badge to any README:
+
+[![Wrapped for Claude](https://img.shields.io/badge/Wrapped_for-Claude-D97757?logo=claude&logoColor=white)](https://wrapped.kurnaz.dev)
+
+```markdown
+[![Wrapped for Claude](https://img.shields.io/badge/Wrapped_for-Claude-D97757?logo=claude&logoColor=white)](https://wrapped.kurnaz.dev)
+```
+
+## Contributing
+
+Translations, new badges, classes and card designs are the easiest way in. See [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [good first issues](https://github.com/DogukanK/wrapped-for-claude/labels/good%20first%20issue).
+
+<a href="https://star-history.com/#DogukanK/wrapped-for-claude&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=DogukanK/wrapped-for-claude&type=Date&theme=dark">
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=DogukanK/wrapped-for-claude&type=Date" width="600">
+  </picture>
+</a>
 
 ## Security and license
 
