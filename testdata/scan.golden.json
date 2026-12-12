@@ -82,6 +82,22 @@
     "effort": {
       "high": 1,
       "xhigh": 1
+    },
+    "usage": {
+      "claude-haiku-5-5": [
+        5,
+        0,
+        0,
+        0,
+        7
+      ],
+      "claude-opus-5-5": [
+        13,
+        200,
+        0,
+        1000,
+        220
+      ]
     }
   },
   "extras": {

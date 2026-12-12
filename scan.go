@@ -66,6 +66,9 @@ type detail struct {
 	Images      int            `json:"images"` // images you pasted
 	Searches    int            `json:"searches"`
 	Effort      map[string]int `json:"effort,omitempty"`
+	// Usage is tokens per model: input, cache writes (5 min), cache writes (1 hour), cache reads, output.
+	// The page prices them at API list rates (apiCost in web/app.js).
+	Usage map[string]*[5]int64 `json:"usage,omitempty"`
 }
 
 // extras are counters Claude Code and the desktop app keep about themselves. Only numbers leave this file,
@@ -172,7 +175,7 @@ func scanClaude(dir, appDir string) *codeAgg {
 
 	agg.Coverage = append(agg.Coverage, scanStatsCache(filepath.Join(dir, "stats-cache.json"), agg))
 	agg.Coverage = append(agg.Coverage, scanHistory(filepath.Join(dir, "history.jsonl"), get, projects))
-	d := &detail{Commands: map[string]int{}, Effort: map[string]int{}}
+	d := &detail{Commands: map[string]int{}, Effort: map[string]int{}, Usage: map[string]*[5]int64{}}
 	row := scanTranscripts(filepath.Join(dir, "projects"), "", agg, d, get, projects)
 	agg.Coverage = append(agg.Coverage, row)
 	agg.Coverage = append(agg.Coverage, scanConfig(dir, agg, x))
@@ -544,6 +547,9 @@ type tRec struct {
 			InputTokens   int64 `json:"input_tokens"`
 			CacheRead     int64 `json:"cache_read_input_tokens"`
 			CacheCreation int64 `json:"cache_creation_input_tokens"`
+			CacheSplit    struct {
+				Hour int64 `json:"ephemeral_1h_input_tokens"`
+			} `json:"cache_creation"`
 			OutputTokens  int64 `json:"output_tokens"`
 			ServerToolUse struct {
 				WebSearch int `json:"web_search_requests"`
@@ -637,6 +643,19 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 				u := r.Message.Usage
 				agg.OutTok += u.OutputTokens
 				d.InTok += u.InputTokens + u.CacheRead + u.CacheCreation
+				if m := r.Message.Model; strings.HasPrefix(m, "claude-") {
+					m = clip(m, 48)
+					if d.Usage[m] == nil {
+						d.Usage[m] = &[5]int64{}
+					}
+					hour := min(u.CacheSplit.Hour, u.CacheCreation)
+					c := d.Usage[m]
+					c[0] += u.InputTokens
+					c[1] += u.CacheCreation - hour
+					c[2] += hour
+					c[3] += u.CacheRead
+					c[4] += u.OutputTokens
+				}
 				d.Searches += u.ServerToolUse.WebSearch
 				if !r.IsSidechain && (r.Effort == "low" || r.Effort == "medium" || r.Effort == "high" || r.Effort == "xhigh" || r.Effort == "max") {
 					d.Effort[r.Effort]++

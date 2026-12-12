@@ -47,6 +47,7 @@ const T = {
       ["What counts as a visit, an active day, a streak?", "A visit is one chat or one Claude Code session, dated by when it started, in your device's time zone. An active day has at least one visit. A streak is active days in a row. “Past midnight” means between 00:00 and 05:00."],
       ["How is the match with a friend's card worked out?", "From the two cards only, in your browser: the shape of your 24 hours (45%), same persona (15%), your mix of chats and Claude Code (15%), how much of your activity is at night (10%) and how active you are overall (15%)."],
       ["Where do topics and the word of the year come from?", "Topics are guessed from keywords in each chat's title and the start of your first message. Your word of the year is the word you typed most, common words left out. Both are counted in your browser and can be off."],
+      ["How is the API value worked out?", "Each reply in your Claude Code transcripts records its model and tokens. We price them at Anthropic's API list rates for that model: input, output, cache reads, and cache writes (1.25× input for 5 minutes, 2× for an hour). Chats on claude.ai are not counted. It is what the same tokens would cost on the API, not what you paid."],
       ["Which year do I get?", "This year if you have any activity in it, otherwise your latest year with data."],
       ["What does “more active than X%” compare?", "Only cards that people chose to publish, ranked by chats plus sessions. It shows once 50 cards exist."]
     ],
@@ -88,6 +89,7 @@ const T = {
     s_apps_k: "Where you ran Claude Code", s_apps_h: "{k} places, {n} sessions.", s_apps_h1: "All in {app}.", app: { c: "Terminal", d: "Desktop app", w: "Cowork", i: "IDE", s: "SDK & automations" },
     launches: "Launched {n} times", sides: "{n} side sessions", app_turns: "{n} turns in the app",
     s_work_k: "While you waited", work_u: "hours of Claude working on your turns", think: "Thought for {n} h", longest_turn: "Longest turn: {n} min", effort_top: "Mostly {e} effort", tok_read: "{n} tokens read",
+    s_cost_k: "On the API, that would be", cost_u: "for your Claude Code tokens at list price", cost_note: "An estimate from your transcripts. Your plan may have cost much less.", rc_cost: "API value",
     s_lines_k: "Lines of code", lines_u: "lines added with Claude", lines_rm: "{n} removed", files_new: "{n} new files", n_prs: "{n} pull requests", n_images: "{n} screenshots shown", n_searches: "{n} web searches",
     s_kit_k: "Your toolkit", kit_skills: "different skills", kit_runs: "skill runs", kit_plugins: "plugins used", kit_routines: "scheduled tasks", kit_queued: "prompts queued while Claude worked", buddy: "Your buddy {name} hatched {d}",
     cv_class: "Class", cv_clock: "Clock", cv_streak: "Streak", cv_pick: "Pick a card",
@@ -196,6 +198,7 @@ const T = {
       ["Ziyaret, aktif gün, seri ne demek?", "Ziyaret: bir sohbet ya da bir Claude Code oturumu. Başladığı ana göre, cihazının saat diliminde sayılır. Aktif gün: en az bir ziyaret olan gün. Seri: üst üste aktif günler. “Gece yarısından sonra”: 00:00 ile 05:00 arası."],
       ["Arkadaşımın kartıyla uyum nasıl hesaplanıyor?", "Yalnızca iki karttan, tarayıcında: 24 saatinin şekli (%45), aynı kişilik (%15), sohbet ve Claude Code dengen (%15), aktivitenin ne kadarı gece (%10) ve genel olarak ne kadar aktif olduğun (%15)."],
       ["Konular ve yılın kelimesi nereden geliyor?", "Konular, her sohbetin başlığındaki ve ilk mesajının başındaki anahtar kelimelerden tahmin edilir. Yılın kelimesi en çok yazdığın kelimedir; sık kullanılan kelimeler sayılmaz. İkisi de tarayıcında sayılır, yanılabilir."],
+      ["API değeri nasıl hesaplanıyor?", "Claude Code kayıtlarındaki her yanıt, modelini ve token sayılarını yazar. Bunları o modelin Anthropic API liste fiyatıyla çarpıyoruz: girdi, çıktı, önbellekten okuma ve önbelleğe yazma (5 dakikalık için girdinin 1,25 katı, 1 saatlik için 2 katı). claude.ai sohbetleri sayılmaz. Bu, aynı token’ların API’de tutacağı bedel; senin ödediğin tutar değil."],
       ["Hangi yılı görüyorum?", "Bu yıl aktiviten varsa bu yılı, yoksa verisi olan en son yılı."],
       ["“%X kadarını geride bıraktın” neyi karşılaştırıyor?", "Yalnızca insanların yayınlamayı seçtiği kartları, sohbet artı oturum sayısına göre. 50 kart yayınlanınca görünür."]
     ],
@@ -237,6 +240,7 @@ const T = {
     s_apps_k: "Claude Code'u nerede çalıştırdın", s_apps_h: "{k} yer, {n} oturum.", s_apps_h1: "Hepsi {app} içinde.", app: { c: "Terminal", d: "Masaüstü uygulaması", w: "Cowork", i: "IDE", s: "SDK ve otomasyon" },
     launches: "{n} kez açtın", sides: "{n} yan oturum", app_turns: "Uygulamada {n} tur",
     s_work_k: "Sen beklerken", work_u: "saat Claude senin turların için çalıştı", think: "{n} saat düşündü", longest_turn: "En uzun tur: {n} dk", effort_top: "Çoğunlukla {e} effort", tok_read: "{n} token okudu",
+    s_cost_k: "API’den ödeseydin", cost_u: "Claude Code token’larının liste fiyatıyla tutarı", cost_note: "Kayıtlarından yapılan bir tahmin. Aboneliğin çok daha ucuza gelmiş olabilir.", rc_cost: "API değeri",
     s_lines_k: "Kod satırları", lines_u: "satır Claude'la eklendi", lines_rm: "{n} silindi", files_new: "{n} yeni dosya", n_prs: "{n} pull request", n_images: "{n} ekran görüntüsü gösterdin", n_searches: "{n} web araması",
     s_kit_k: "Alet çantan", kit_skills: "farklı skill", kit_runs: "skill çalıştırma", kit_plugins: "eklenti kullandın", kit_routines: "zamanlanmış görev", kit_queued: "Claude çalışırken sıraya aldığın prompt", buddy: "Arkadaşın {name}, {d} günü yumurtadan çıktı",
     cv_class: "Sınıf", cv_clock: "Saat", cv_streak: "Seri", cv_pick: "Kart seç",
@@ -406,6 +410,25 @@ function addChatExport(data, chat, seen) {
 }
 
 // ---------- Claude Code summary ----------
+// API list prices, $ per million tokens: input, output, cache read, first match wins. Cache writes cost 1.25× input
+// for 5 minutes and 2× for an hour. The FAQ (faq_cost) states this; change them together.
+// shortcut: Haiku 5.5's higher rate above 100K-token prompts is ignored, the scanner does not keep prompt sizes.
+const PRICES = [
+  [/(fable|mythos)-5-2/, 8, 40, 0.2], [/(fable|mythos)-5-1/, 10, 50, 0.25], [/fable|mythos/, 10, 50, 1],
+  [/opus-5-5/, 4, 20, 0.2], [/opus-4(-[01])?(-20|$)|3-opus/, 15, 75, 1.5], [/opus/, 5, 25, 0.5],
+  [/sonnet-5-5/, 2, 10, 0.1], [/sonnet-5/, 2, 10, 0.2], [/sonnet/, 3, 15, 0.3],
+  [/haiku-5-5/, 0.1, 0.5, 0.01], [/3-5-haiku/, 0.8, 4, 0.08], [/3-haiku/, 0.25, 1.25, 0.03], [/haiku/, 1, 5, 0.1]
+];
+// What the tokens would have cost on the API, per model, biggest first.
+function apiCost(usage) {
+  const out = [];
+  for (const [m, [inp, w5, w1h, read, outp]] of usage) {
+    const p = PRICES.find(r => r[0].test(m));
+    if (p) out.push([m, (inp * p[1] + w5 * p[1] * 1.25 + w1h * p[1] * 2 + read * p[3] + outp * p[2]) / 1e6]);
+  }
+  return out.filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
+}
+const usd = n => "$" + Number(n).toLocaleString(lang === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: n >= 100 ? 0 : 2 });
 const localStamp = d => `${dayKey(d)}T${hm(d)}`;
 const stampDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(s)); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; };
 // Validates a Claude Code summary (totals at the top level, or per year in older saved ones) and turns it into
@@ -422,7 +445,8 @@ function normalizeCode(j) {
   for (const [k, v] of Object.entries(j.daily && typeof j.daily === "object" ? j.daily : {})) if (isDay(k) && v) daily[k] = { msgs: num(v.msgs), sessions: num(v.sessions), tools: num(v.tools) };
   const D = j.detail && typeof j.detail === "object" && isDay(j.detail.from) && isDay(j.detail.to) ? j.detail : null;
   const detail = D && { from: D.from, to: D.to, autopilot: num(D.autopilot), subagents: num(D.subagents), planMode: num(D.planMode), interrupts: num(D.interrupts), compactions: num(D.compactions), commands: pairs(D.commands),
-    workMins: num(D.workMins), longestTurn: num(D.longestTurn), thinkMins: num(D.thinkMins), inTok: num(D.inTok), added: num(D.added), removed: num(D.removed), files: num(D.files), prs: num(D.prs), images: num(D.images), searches: num(D.searches), effort: pairs(D.effort) };
+    workMins: num(D.workMins), longestTurn: num(D.longestTurn), thinkMins: num(D.thinkMins), inTok: num(D.inTok), added: num(D.added), removed: num(D.removed), files: num(D.files), prs: num(D.prs), images: num(D.images), searches: num(D.searches), effort: pairs(D.effort),
+    cost: apiCost(Object.entries(D.usage && typeof D.usage === "object" ? D.usage : {}).filter(([, v]) => Array.isArray(v) && v.length === 5).map(([k, v]) => [String(k).slice(0, 48), v.map(num)])) };
   const X = j.extras && typeof j.extras === "object" ? j.extras : {}, buddy = /^\p{L}{1,16}$/u.test(X.buddy || "") ? X.buddy : "";
   const extras = { startups: num(X.startups), queued: num(X.queued), skills: num(X.skills), skillRuns: num(X.skillRuns), plugins: num(X.plugins), routines: num(X.routines), desktop: num(X.desktop), turns: num(X.turns), sides: num(X.sides), cowork: num(X.cowork), buddy, buddyDay: buddy && isDay(X.buddyDay) ? X.buddyDay : "" };
   return { sessions, byYear, all: totals(j), daily, detail, extras, first: isDay(j.first) ? j.first : "" };
@@ -753,7 +777,7 @@ function cardExtras(R) {
   return {
     tools: c ? c.topTools.slice(0, 5) : [], cmds: D ? D.commands.filter(([k]) => k !== "other").slice(0, 5) : [],
     hours: R.hours, prompts: c ? c.prompts : 0, msgs: R.msgs, added: D ? D.added : 0, removed: D ? D.removed : 0, inTok: D ? D.inTok : 0,
-    prs: D ? D.prs : 0, work: D ? Math.round(D.workMins / 60) : 0, apps: c ? c.apps.length : 0,
+    cost: D ? D.cost.reduce((a, r) => a + r[1], 0) : 0, prs: D ? D.prs : 0, work: D ? Math.round(D.workMins / 60) : 0, apps: c ? c.apps.length : 0,
     grid: Object.fromEntries(Object.entries(R.byDay).map(([k, a]) => [k, Math.max(1, Math.ceil(a.length / max * 4))])), sFrom: R.streak.from || "", sTo: R.streak.to || ""
   };
 }
@@ -816,6 +840,10 @@ function buildSlides(R) {
       add("work", "c-tomato", ["rays", "dots"], 2, `<p class="k in">${te("s_work_k")}</p><div class="big huge"><span data-count="${Math.round(D.workMins / 60)}">0</span></div><div class="unit in" style="--d:.2">${te("work_u")}</div>
         <div class="stks">${[D.thinkMins >= 60 ? t("think", { n: fmt(Math.round(D.thinkMins / 60)) }) : "", D.longestTurn >= 2 ? t("longest_turn", { n: fmt(D.longestTurn) }) : "", eff ? t("effort_top", { e: eff }) : "", D.inTok >= 1e6 ? t("tok_read", { n: short(D.inTok) }) : ""].filter(Boolean).map((x, i) => stk(x, (0.8 + i * 0.12).toFixed(2), i === 3 ? "dark" : "")).join("")}</div>`);
     }
+    const cost = D ? D.cost.reduce((a, r) => a + r[1], 0) : 0;
+    if (cost >= 1) add("cost", "c-lime", ["dots", "marq:$"], 2, `<p class="k in">${te("s_cost_k")}</p><div class="big huge money" style="--len:${usd(Math.round(cost)).length}">$<span data-count="${Math.round(cost)}">0</span></div><div class="unit in" style="--d:.2">${te("cost_u")}</div>
+      <div class="stks">${D.cost.slice(0, 3).map(([m, v], i) => stk(`${m.replace(/^claude-/, "").replace(/-\d{8}$/, "")} · ${usd(v)}`, (0.8 + i * 0.12).toFixed(2), i ? "" : "dark")).join("")}</div>
+      <p class="small in" style="--d:1.1">${te("cost_note")}</p>`);
     if (D && D.added >= 50) add("lines", "c-ink", ["stripes", "marq:+" + fmt(D.added)], 3, `<p class="k in">${te("s_lines_k")}</p><div class="big huge diff"><span class="plus">+</span><span data-count="${D.added}">0</span></div><div class="unit in" style="--d:.2">${te("lines_u")}</div>
       <div class="stks">${[D.removed ? "−" + t("lines_rm", { n: fmt(D.removed) }) : "", D.files ? t("files_new", { n: fmt(D.files) }) : "", D.prs ? t("n_prs", { n: fmt(D.prs) }) : "", D.images ? t("n_images", { n: fmt(D.images) }) : "", D.searches ? t("n_searches", { n: fmt(D.searches) }) : ""].filter(Boolean).map((x, i) => stk(x, (0.8 + i * 0.12).toFixed(2))).join("")}</div>`, { burst: D.added >= 10000 });
     const X = c.x, apps = c.apps;
@@ -1131,8 +1159,8 @@ async function drawReceipt(S) {
   const X = S.x, P = personaOf(S), rows = [
     [t("rc_hours"), fmt(X.hours)], S.chats ? [t("l_chats"), fmt(S.chats)] : null, S.sessions ? [t("l_sess"), fmt(S.sessions)] : null, X.prompts ? [t("l_prompts"), short(X.prompts)] : null,
     S.tools ? [t("l_tools"), short(S.tools)] : null, X.added ? [t("rc_lines"), "+" + short(X.added)] : null, X.inTok ? [t("rc_tok"), short(X.inTok)] : null,
-    X.prs ? [t("rc_prs"), fmt(X.prs)] : null, [t("l_days"), fmt(S.days)], S.streak >= 2 ? [t("rc_streak"), fmt(S.streak)] : null
-  ].filter(Boolean).slice(0, 9);
+    X.cost >= 1 ? [t("rc_cost"), usd(X.cost)] : null, X.prs ? [t("rc_prs"), fmt(X.prs)] : null, [t("l_days"), fmt(S.days)], S.streak >= 2 ? [t("rc_streak"), fmt(S.streak)] : null
+  ].filter(Boolean).slice(0, 10);
   const order = t("rc_order", { n: `${S.year}-${String(S.level).padStart(3, "0")}` }), paid = t("rc_paid");
   await loadFonts([cardText(S), t("rc_title"), order, rows.flat().join(" "), P[0], t("rc_total"), t("rc_thanks"), paid].join(" "));
   const K = cardKit(S), { T0, WD, HT, x } = K, PAPER = "#fbf8f1", INKP = "#1b1b1b";
@@ -1210,6 +1238,7 @@ async function drawTerm(S) {
   kv("tool calls", fmt(S.tools));
   if (X.added) { seg([[("lines ").padEnd(kw, "."), DIM], [" +" + fmt(X.added), G], [X.removed ? "  −" + fmt(X.removed) : "", RED]], y); y += lh; }
   if (X.inTok) kv("tokens read", short(X.inTok));
+  if (X.cost >= 1) kv("api value", usd(X.cost), PINK);
   kv("peak hour", pad(S.peakHour) + ":00");
   if (S.streak >= 2) kv("best streak", t("days_n", { n: S.streak }));
   kv("class", P[0].slice(0, 24), PINK);

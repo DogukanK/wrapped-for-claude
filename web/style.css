@@ -157,6 +157,7 @@
 .deck-dots i{width:7px;height:7px;border-radius:9px;background:currentColor;opacity:.35;transition:width .3s,opacity .3s,background .3s}
 .deck-dots i.on{width:22px;opacity:1;background:var(--lime)}
 .sharebtn{width:100%;font-size:18px;min-height:56px;box-shadow:0 10px 30px rgb(212 255 58/.25)}
+.huge.money{font-size:clamp(40px,calc(130vw / var(--len)),calc(1100px / var(--len)));white-space:nowrap}
 .huge.diff{font-size:clamp(60px,16.5vw,140px);white-space:nowrap}.diff .plus{color:var(--lime)}
 
 /* the share sheet: a bottom sheet on phones, a centred panel on wider screens */

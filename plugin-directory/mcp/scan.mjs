@@ -215,7 +215,7 @@ export async function scanClaude(dir, appDir) {
 
   agg.coverage.push(scanStatsCache(path.join(dir, 'stats-cache.json'), agg));
   agg.coverage.push(await scanHistory(path.join(dir, 'history.jsonl'), get, projects));
-  const d = { from: '', to: '', autopilot: 0, subagents: 0, planMode: 0, interrupts: 0, compactions: 0, commands: {}, workMins: 0, longestTurn: 0, thinkMins: 0, inTok: 0, added: 0, removed: 0, files: 0, prs: 0, images: 0, searches: 0, effort: {} };
+  const d = { from: '', to: '', autopilot: 0, subagents: 0, planMode: 0, interrupts: 0, compactions: 0, commands: {}, workMins: 0, longestTurn: 0, thinkMins: 0, inTok: 0, added: 0, removed: 0, files: 0, prs: 0, images: 0, searches: 0, effort: {}, usage: {} };
   agg.coverage.push(await scanTranscripts(path.join(dir, 'projects'), '', agg, d, get, projects));
   agg.coverage.push(scanConfig(dir, agg, x));
   x.routines = countRoutines(path.join(dir, 'scheduled-tasks'), appDir);
@@ -260,7 +260,10 @@ function clean(agg) {
   if (!agg.daily || !Object.keys(agg.daily).length) delete agg.daily;
   if (!agg.first) delete agg.first;
   if (!agg.detail) delete agg.detail;
-  else if (!Object.keys(agg.detail.effort).length) delete agg.detail.effort;
+  else {
+    if (!Object.keys(agg.detail.effort).length) delete agg.detail.effort;
+    if (!Object.keys(agg.detail.usage).length) delete agg.detail.usage;
+  }
   if (!agg.extras) delete agg.extras;
   else {
     if (!agg.extras.buddy) delete agg.extras.buddy;
@@ -554,7 +557,7 @@ const T_REC = {
     id: 's',
     model: 's',
     content: 'raw',
-    usage: { input_tokens: 'i', cache_read_input_tokens: 'i', cache_creation_input_tokens: 'i', output_tokens: 'i', server_tool_use: { web_search_requests: 'i' } },
+    usage: { input_tokens: 'i', cache_read_input_tokens: 'i', cache_creation_input_tokens: 'i', cache_creation: { ephemeral_1h_input_tokens: 'i' }, output_tokens: 'i', server_tool_use: { web_search_requests: 'i' } },
   },
 };
 // What an Edit or Write leaves behind: a diff, or the whole new file.
@@ -622,6 +625,11 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
       agg.outTok += u.output_tokens;
       d.inTok += u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens;
       d.searches += u.server_tool_use.web_search_requests;
+      if (m.model.startsWith('claude-')) {
+        // Per model: input, cache writes (5 min), cache writes (1 hour), cache reads, output (scan.go detail.Usage).
+        const c = (d.usage[clip(m.model, 48)] ||= [0, 0, 0, 0, 0]), hour = Math.min(u.cache_creation.ephemeral_1h_input_tokens, u.cache_creation_input_tokens);
+        c[0] += u.input_tokens; c[1] += u.cache_creation_input_tokens - hour; c[2] += hour; c[3] += u.cache_read_input_tokens; c[4] += u.output_tokens;
+      }
       if (!r.isSidechain && EFFORTS.has(r.effort)) d.effort[r.effort] = (d.effort[r.effort] || 0) + 1;
       seenMsg.add(m.id);
     }
