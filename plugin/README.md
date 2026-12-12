@@ -1,14 +1,14 @@
 # Wrapped for Claude
 
 Your year with Claude and Claude Code as a tap-through story: hours, streaks, tools, badges, a level and a
-card to share. Type `/wrapped` in Claude Code.
+card to share. Type `/wrapped:wrapped` in Claude Code.
 
     /plugin marketplace add DogukanK/wrapped-for-claude
     /plugin install wrapped@kurnaz-dev
 
 ## What it runs, reads and sends
 
-`/wrapped` runs one command, `curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh`. The script downloads the
+`/wrapped:wrapped` runs one command, `curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh`. The script downloads the
 prebuilt `wrapped` program for your system from `https://wrapped.kurnaz.dev/dl/` into a temporary folder,
 checks it against the published `SHA256SUMS`, runs it, and removes the folder when it stops.
 

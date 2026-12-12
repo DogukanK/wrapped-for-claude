@@ -34,7 +34,7 @@
 npx wrapped-for-claude
 ```
 
-<p align="center"><sub>No Node? <a href="#install">curl, PowerShell and the <code>/wrapped</code> plugin</a> work too. Like it? A ⭐ helps others find it.</sub></p>
+<p align="center"><sub>No Node? <a href="#install">curl, PowerShell and the <code>/wrapped:wrapped</code> plugin</a> work too. Like it? A ⭐ helps others find it.</sub></p>
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Anthropic or Spotify. "Claude" is a
 > trademark of Anthropic.
@@ -53,7 +53,7 @@ With Node 18 or later, on any of them:
 
     npx wrapped-for-claude
 
-In Claude Code, add the plugin and type `/wrapped`:
+In Claude Code, add the plugin and type `/wrapped:wrapped`:
 
     /plugin marketplace add DogukanK/wrapped-for-claude
     /plugin install wrapped@kurnaz-dev
@@ -179,7 +179,7 @@ wrapped.kurnaz.dev runs on Vercel from `Dockerfile.vercel`, which also builds th
 of `-data`.
 
 `packaging/npm` contains the Node launcher behind `npx wrapped-for-claude`, `packaging/homebrew/formula.sh vX.Y.Z`
-generates a formula for a tagged release, and `plugin/` contains the Claude Code plugin that adds `/wrapped`.
+generates a formula for a tagged release, and `plugin/` contains the Claude Code plugin that adds `/wrapped:wrapped`.
 
 `testdata/scan.golden.json` pins the aggregate schema shared by the Go scanner and the page
 (`normalizeCode` in `web/app.js`); `go test ./... -update` rewrites it after an intended change.
