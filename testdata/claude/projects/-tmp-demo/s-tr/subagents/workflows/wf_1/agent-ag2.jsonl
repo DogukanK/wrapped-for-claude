@@ -1,0 +1,1 @@
+{"type":"assistant","uuid":"w1","sessionId":"s-tr","agentId":"ag2","isSidechain":true,"timestamp":"2026-01-02T00:36:00Z","message":{"id":"m20","model":"claude-sonnet-5-5","usage":{"output_tokens":3},"content":[{"type":"tool_use","name":"Bash","input":{"command":"go test ./secret/..."}},{"type":"tool_use","name":"SubagentHandback","input":{}}]}}

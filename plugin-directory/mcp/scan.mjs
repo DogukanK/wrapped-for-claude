@@ -215,7 +215,7 @@ export async function scanClaude(dir, appDir) {
 
   agg.coverage.push(scanStatsCache(path.join(dir, 'stats-cache.json'), agg));
   agg.coverage.push(await scanHistory(path.join(dir, 'history.jsonl'), get, projects));
-  const d = { from: '', to: '', autopilot: 0, subagents: 0, planMode: 0, interrupts: 0, compactions: 0, commands: {}, workMins: 0, longestTurn: 0, thinkMins: 0, inTok: 0, added: 0, removed: 0, files: 0, prs: 0, images: 0, searches: 0, effort: {}, usage: {} };
+  const d = { from: '', to: '', autopilot: 0, subagents: 0, subTools: 0, planMode: 0, interrupts: 0, compactions: 0, commands: {}, workMins: 0, longestTurn: 0, thinkMins: 0, inTok: 0, added: 0, removed: 0, files: 0, prs: 0, images: 0, searches: 0, effort: {}, usage: {} };
   agg.coverage.push(await scanTranscripts(path.join(dir, 'projects'), '', agg, d, get, projects));
   agg.coverage.push(scanConfig(dir, agg, x));
   x.routines = countRoutines(path.join(dir, 'scheduled-tasks'), appDir);
@@ -541,6 +541,7 @@ const T_REC = {
   sessionId: 's',
   timestamp: 's',
   isSidechain: 'b',
+  agentId: 's',
   isMeta: 'b',
   isCompactSummary: 'b',
   cwd: 's',
@@ -604,8 +605,14 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
   } catch {
     return row;
   }
-  const seenRec = new Set(), seenMsg = new Set(), planSess = new Set(), prs = new Set(), touched = new Map();
+  const seenRec = new Set(), seenMsg = new Set(), planSess = new Set(), prs = new Set(), agents = new Set(), touched = new Map();
   let files = 0, bad = 0, lo = null, hi = null, thinkMs = 0;
+  let calls = 0; // Agent and Task calls; workflow and nested agents only show up as subagent transcripts
+  const tool = b => {
+    const label = toolLabel(b.name);
+    agg.tools[label] = (agg.tools[label] || 0) + 1;
+    if (b.name === 'Bash') for (const c of commandNames(b.command)) d.commands[c] = (d.commands[c] || 0) + 1;
+  };
   const work = { ms: 0 };
   const onLine = line => {
     const r = parseAs(line, T_REC);
@@ -619,7 +626,7 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
       return;
     }
     const m = r.message;
-    // Subagent work counts toward tokens and lines written; sessions, prompts and tools stay main-thread only.
+    // Subagent work counts toward tokens, lines written, models and top tools; sessions, prompts and per-session tools stay main-thread only.
     if (r.type === 'assistant' && (m.id === '' || !seenMsg.has(m.id))) {
       const u = m.usage;
       agg.outTok += u.output_tokens;
@@ -648,7 +655,22 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
         }
       }
     }
-    if (r.isSidechain) return;
+    if (r.isSidechain) {
+      if (r.agentId !== '') agents.add(r.agentId);
+      if (r.type === 'assistant') {
+        if (m.model !== '' && !m.model.startsWith('<')) {
+          const k = clip(m.model, 32);
+          agg.models[k] = (agg.models[k] || 0) + 1;
+        }
+        for (const b of contentBlocks(m.content)[0]) {
+          if (b.type === 'tool_use' && b.name !== 'SubagentHandback') { // the handback is plumbing, not work
+            tool(b);
+            d.subTools++;
+          }
+        }
+      }
+      return;
+    }
     if (r.type === 'system' && r.subtype === 'compact_boundary') {
       d.compactions++;
       return;
@@ -696,14 +718,12 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
     }
     for (const b of blocks) {
       if (b.type !== 'tool_use') continue;
-      const label = toolLabel(b.name);
-      agg.tools[label] = (agg.tools[label] || 0) + 1;
+      tool(b);
       s.tools++;
       s.run++;
       d.autopilot = Math.max(d.autopilot, s.run);
-      if (b.name === 'Agent' || b.name === 'Task') d.subagents++;
+      if (b.name === 'Agent' || b.name === 'Task') calls++;
       else if (b.name === 'ExitPlanMode') planSess.add(r.sessionId);
-      else if (b.name === 'Bash') for (const c of commandNames(b.command)) d.commands[c] = (d.commands[c] || 0) + 1;
     }
   };
   for (const p of walk(root)) {
@@ -721,6 +741,7 @@ async function scanTranscripts(root, app, agg, d, get, projects) {
     }
   }
   for (const s of touched.values()) s.endTurn(d, work);
+  d.subagents += Math.max(calls, agents.size);
   d.planMode += planSess.size;
   d.prs += prs.size;
   d.workMins += Math.trunc(work.ms / MS_MIN);

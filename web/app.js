@@ -71,7 +71,7 @@ const T = {
     s_long_k: "Your longest chat", msgs_u: "messages",
     s_words_k: "Your word of the year",
     s_man_k: "Your manners", man_thanks: "thank you", man_please: "please", man_fix: "“that's wrong”", man_v1: "Polite. Claude noticed.", man_v2: "Tough crowd.", man_v3: "Firm but fair.",
-    s_cc_k: "Claude Code", s_cc_h: "{n} sessions in the terminal.", cc_prompts: "prompts", cc_tools: "tool calls", cc_tok: "output tokens", cc_hours: "active hours", cc_lev: "tool calls per prompt",
+    s_cc_k: "Claude Code", s_cc_h: "{n} sessions in the terminal.", cc_prompts: "prompts", cc_tools: "tool calls", cc_tok: "output tokens", cc_hours: "active hours", cc_lev: "tool calls per prompt", cc_sub: "+{n} more by subagents",
     s_wild_k: "Your wildest session", wild_m: "{m} minutes", wild_s: "one every {s}s",
     s_badges_k: "Badges", s_badges_h: "{n} of {total} badges.", locked: "Still locked", no_badges: "No badges yet. There is always next year.",
     s_persona_k: "Your Claude persona", lvl_line: "Level {n} · {title} · {xp} XP",
@@ -223,7 +223,7 @@ const T = {
     s_long_k: "En uzun sohbetin", msgs_u: "mesaj",
     s_words_k: "Yılın kelimesi",
     s_man_k: "Terbiyen", man_thanks: "teşekkür", man_please: "lütfen", man_fix: "“yanlış”", man_v1: "Kibarsın. Claude fark etti.", man_v2: "Zor müşteri.", man_v3: "Net ama adil.",
-    s_cc_k: "Claude Code", s_cc_h: "Terminalde {n} oturum.", cc_prompts: "prompt", cc_tools: "tool çağrısı", cc_tok: "çıktı token'ı", cc_hours: "aktif saat", cc_lev: "prompt başına tool",
+    s_cc_k: "Claude Code", s_cc_h: "Terminalde {n} oturum.", cc_prompts: "prompt", cc_tools: "tool çağrısı", cc_tok: "çıktı token'ı", cc_hours: "aktif saat", cc_lev: "prompt başına tool", cc_sub: "+{n} alt ajanlardan",
     s_wild_k: "En çılgın oturumun", wild_m: "{m} dakika", wild_s: "{s} saniyede bir",
     s_badges_k: "Rozetler", s_badges_h: "{n}/{total} rozet açık.", locked: "Henüz kilitli", no_badges: "Henüz rozet yok. Seneye.",
     s_persona_k: "Claude kişiliğin", lvl_line: "Seviye {n} · {title} · {xp} XP",
@@ -446,7 +446,7 @@ function normalizeCode(j) {
   const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), daily = {};
   for (const [k, v] of Object.entries(j.daily && typeof j.daily === "object" ? j.daily : {})) if (isDay(k) && v) daily[k] = { msgs: num(v.msgs), sessions: num(v.sessions), tools: num(v.tools) };
   const D = j.detail && typeof j.detail === "object" && isDay(j.detail.from) && isDay(j.detail.to) ? j.detail : null;
-  const detail = D && { from: D.from, to: D.to, autopilot: num(D.autopilot), subagents: num(D.subagents), planMode: num(D.planMode), interrupts: num(D.interrupts), compactions: num(D.compactions), commands: pairs(D.commands),
+  const detail = D && { from: D.from, to: D.to, autopilot: num(D.autopilot), subagents: num(D.subagents), subTools: num(D.subTools), planMode: num(D.planMode), interrupts: num(D.interrupts), compactions: num(D.compactions), commands: pairs(D.commands),
     workMins: num(D.workMins), longestTurn: num(D.longestTurn), thinkMins: num(D.thinkMins), inTok: num(D.inTok), added: num(D.added), removed: num(D.removed), files: num(D.files), prs: num(D.prs), images: num(D.images), searches: num(D.searches), effort: pairs(D.effort),
     cost: apiCost(Object.entries(D.usage && typeof D.usage === "object" ? D.usage : {}).filter(([, v]) => Array.isArray(v) && v.length === 5).map(([k, v]) => [String(k).slice(0, 48), v.map(num)])) };
   const X = j.extras && typeof j.extras === "object" ? j.extras : {}, buddy = /^\p{L}{1,16}$/u.test(X.buddy || "") ? X.buddy : "";
@@ -829,7 +829,7 @@ function buildSlides(R) {
     add("cc", "c-ink", ["dots", "blobs"], 2, `<p class="k in">${te("s_cc_k")}</p><h2 class="kin">${te("s_cc_h", { n: fmt(c.sessions) })}</h2>
       <div class="grid3"><div class="fig in" style="--d:.2"><b>${short(c.prompts)}</b>${te("cc_prompts")}</div><div class="fig in" style="--d:.3"><b>${short(c.tools)}</b>${te("cc_tools")}</div><div class="fig in" style="--d:.4"><b>${c.outTok ? short(c.outTok) : Math.round(c.mins / 60)}</b>${te(c.outTok ? "cc_tok" : "cc_hours")}</div></div>
       ${c.topTools.length ? `<div class="bars in" style="--d:.5">${c.topTools.slice(0, 5).map(([n, v]) => `<div><span>${esc(n)}</span><i data-w="${(v / max * 100).toFixed(1)}"></i><b>${fmt(v)}</b></div>`).join("")}</div>` : ""}
-      ${lev ? `<div class="stks">${stk(`×${lev} ${t("cc_lev")}`, 1.3)}</div>` : ""}`);
+      ${lev || D?.subTools ? `<div class="stks">${lev ? stk(`×${lev} ${t("cc_lev")}`, 1.3) : ""}${D?.subTools ? stk(t("cc_sub", { n: short(D.subTools) }), 1.4) : ""}</div>` : ""}`);
     if (D && D.autopilot >= 10) add("auto", "c-lime", "rays", 3, `<p class="k in">${te("s_auto_k")}</p><div class="big huge"><span data-count="${D.autopilot}">0</span></div><div class="unit in" style="--d:.2">${te("auto_u")}</div>
       ${c.models.length ? `<div class="chips">${c.models.map(([m], i) => `<span class="chip in" style="--d:${(1 + i * 0.07).toFixed(2)};font-size:15px">${esc(m.replace(/^claude-/, ""))}</span>`).join("")}</div>` : ""}`);
     const cmds = D ? D.commands.filter(([k]) => k !== "other").slice(0, 5) : [];
@@ -2002,7 +2002,7 @@ function demoData() {
   for (let i = 0; i < 96; i++) { const d = new Date(y, 3 + Math.floor(rnd() * 8), 1 + Math.floor(rnd() * 28), pick([10, 11, 15, 22, 23, 1, 3]), Math.floor(rnd() * 60)); while (d > now) d.setDate(d.getDate() - 30); sessions.push({ d, prompts: 2 + Math.floor(rnd() * 20), tools: Math.floor(rnd() * 160), mins: 4 + Math.floor(rnd() * 80), src: "t" }); }
   Object.assign(sessions[3], { tools: 631, mins: 42 });
   return [{ name: "Sam", items, wordsByYear: { [y]: words } }, { sessions, byYear: {}, all: { tools: [["Bash", 2140], ["Edit", 1722], ["Read", 1490], ["Grep", 610], ["Browser", 322]], models: [["claude-opus-5-5", 9], ["claude-sonnet-5-5", 5], ["claude-haiku-5-5", 2]], outTok: 6400000, projects: 14 }, daily: {}, first: `${y - 1}-06-14`,
-    detail: { from: `${y}-11-10`, to: `${y}-12-10`, autopilot: 214, subagents: 87, planMode: 12, interrupts: 41, compactions: 19, commands: [["git status", 812], ["grep", 655], ["go test", 344], ["npm run", 201], ["docker build", 77]],
+    detail: { from: `${y}-11-10`, to: `${y}-12-10`, autopilot: 214, subagents: 87, subTools: 2140, planMode: 12, interrupts: 41, compactions: 19, commands: [["git status", 812], ["grep", 655], ["go test", 344], ["npm run", 201], ["docker build", 77]],
       cost: apiCost([["claude-opus-5-5", [4e4, 9e6, 3e7, 1.6e9, 4.6e6]], ["claude-sonnet-5-5", [2e4, 4e6, 8e6, 4e8, 1.5e6]], ["claude-haiku-5-5", [5e3, 1e6, 0, 5e7, 3e5]]]) } }];
 
 }

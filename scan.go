@@ -51,6 +51,7 @@ type detail struct {
 	To          string         `json:"to"`
 	Autopilot   int            `json:"autopilot"` // most tool calls in a row without a user prompt
 	Subagents   int            `json:"subagents"`
+	SubTools    int            `json:"subTools"` // tool calls made by subagents, kept out of the per-session counts
 	PlanMode    int            `json:"planMode"` // sessions that used plan mode
 	Interrupts  int            `json:"interrupts"`
 	Compactions int            `json:"compactions"`
@@ -527,6 +528,7 @@ type tRec struct {
 	SessionID        string          `json:"sessionId"`
 	Timestamp        string          `json:"timestamp"`
 	IsSidechain      bool            `json:"isSidechain"`
+	AgentID          string          `json:"agentId"`
 	IsMeta           bool            `json:"isMeta"`
 	IsCompactSummary bool            `json:"isCompactSummary"`
 	Cwd              string          `json:"cwd"`
@@ -606,7 +608,16 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 	if _, err := os.Stat(root); err != nil {
 		return row
 	}
-	seenRec, seenMsg, planSess, prs, files, bad := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, 0, 0
+	seenRec, seenMsg, planSess, prs, agents, files, bad := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, 0, 0
+	calls := 0 // Agent and Task calls; workflow and nested agents only show up as subagent transcripts
+	tool := func(b tBlock) {
+		agg.Tools[toolLabel(b.Name)]++
+		if b.Name == "Bash" {
+			for _, c := range commandNames(b.Input.Command) {
+				d.Commands[c]++
+			}
+		}
+	}
 	var lo, hi time.Time
 	var workMs, thinkMs float64
 	touched := map[string]*sessAcc{}
@@ -638,7 +649,7 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 				prs[r.PrRepository+"#"+strconv.Itoa(r.PrNumber)+r.PrURL] = true
 				continue
 			}
-			// Subagent work counts toward tokens and lines written; sessions, prompts and tools stay main-thread only.
+			// Subagent work counts toward tokens, lines written, models and top tools; sessions, prompts and per-session tools stay main-thread only.
 			if r.Type == "assistant" && (r.Message.ID == "" || !seenMsg[r.Message.ID]) {
 				u := r.Message.Usage
 				agg.OutTok += u.OutputTokens
@@ -681,6 +692,21 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 				}
 			}
 			if r.IsSidechain {
+				if r.AgentID != "" {
+					agents[r.AgentID] = true
+				}
+				if r.Type == "assistant" {
+					if m := r.Message.Model; m != "" && !strings.HasPrefix(m, "<") {
+						agg.Models[clip(m, 32)]++
+					}
+					blocks, _ := contentBlocks(r.Message.Content)
+					for _, b := range blocks {
+						if b.Type == "tool_use" && b.Name != "SubagentHandback" { // the handback is plumbing, not work
+							tool(b)
+							d.SubTools++
+						}
+					}
+				}
 				continue
 			}
 			if r.Type == "system" && r.Subtype == "compact_boundary" {
@@ -756,19 +782,15 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 				if b.Type != "tool_use" {
 					continue
 				}
-				agg.Tools[toolLabel(b.Name)]++
+				tool(b)
 				s.tools++
 				s.run++
 				d.Autopilot = max(d.Autopilot, s.run)
 				switch b.Name {
 				case "Agent", "Task":
-					d.Subagents++
+					calls++
 				case "ExitPlanMode":
 					planSess[r.SessionID] = true
-				case "Bash":
-					for _, c := range commandNames(b.Input.Command) {
-						d.Commands[c]++
-					}
 				}
 			}
 		}
@@ -780,6 +802,7 @@ func scanTranscripts(root, app string, agg *codeAgg, d *detail, get func(string)
 	for _, s := range touched {
 		s.endTurn(d, &workMs)
 	}
+	d.Subagents += max(calls, len(agents))
 	d.PlanMode += len(planSess)
 	d.PRs += len(prs)
 	d.WorkMins += int(workMs / 60e3)

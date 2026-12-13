@@ -36,15 +36,18 @@
   ],
   "tools": {
     "Agent": 1,
-    "Bash": 2,
+    "Bash": 3,
     "Browser": 1,
     "Edit": 1,
+    "Read": 1,
     "Write": 1
   },
   "models": {
-    "claude-opus-5-5": 5
+    "claude-haiku-5-5": 2,
+    "claude-opus-5-5": 5,
+    "claude-sonnet-5-5": 1
   },
-  "outTok": 227,
+  "outTok": 230,
   "projects": 2,
   "daily": {
     "2026-01-01": {
@@ -58,14 +61,15 @@
     "from": "2026-01-02",
     "to": "2026-01-04",
     "autopilot": 4,
-    "subagents": 1,
+    "subagents": 2,
+    "subTools": 2,
     "planMode": 1,
     "interrupts": 1,
     "compactions": 1,
     "commands": {
       "git log": 1,
       "git status": 1,
-      "go test": 1,
+      "go test": 2,
       "python3": 1,
       "tail": 1
     },
@@ -97,6 +101,13 @@
         0,
         1000,
         220
+      ],
+      "claude-sonnet-5-5": [
+        0,
+        0,
+        0,
+        0,
+        3
       ]
     }
   },
@@ -131,7 +142,7 @@
     },
     {
       "id": "transcripts",
-      "n": 1,
+      "n": 2,
       "from": "2026-01-02",
       "to": "2026-01-02",
       "status": "ok"
