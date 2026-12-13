@@ -365,7 +365,7 @@ func printCoverage(w io.Writer, rows []covRow) {
 				s += ", first used " + r.From
 			}
 			if r.ID == "transcripts" {
-				s += " (Claude Code deletes older ones)"
+				s += " (Claude Code deletes them after 30 days by default)"
 			}
 		case "missing":
 			s = "not found"
@@ -382,6 +382,36 @@ func printCoverage(w io.Writer, rows []covRow) {
 		}
 		fmt.Fprintf(w, "  %-26s %s\n", names[r.ID], s)
 	}
+	if transcriptsSwept(rows) {
+		fmt.Fprintln(w, "  Older months come from your prompts and daily totals, so the detailed numbers only cover the transcript dates.")
+		fmt.Fprintln(w, `  To keep a full year next time, set "cleanupPeriodDays": 365 in ~/.claude/settings.json.`)
+	}
+}
+
+// transcriptsSwept reports whether prompts or daily totals go back further than the transcripts, which means
+// Claude Code's cleanupPeriodDays sweep has most likely removed older transcripts.
+func transcriptsSwept(rows []covRow) bool {
+	var tr, oldest string
+	for _, r := range rows {
+		if r.Status != "ok" || r.From == "" {
+			continue
+		}
+		switch r.ID {
+		case "transcripts":
+			tr = r.From
+		case "stats", "history":
+			if oldest == "" || r.From < oldest {
+				oldest = r.From
+			}
+		}
+	}
+	if tr == "" || oldest == "" {
+		return false
+	}
+	a, err1 := time.Parse("2006-01-02", oldest)
+	b, err2 := time.Parse("2006-01-02", tr)
+	// A few days' gap can come from sessions that never wrote a transcript; a sweep leaves a bigger one.
+	return err1 == nil && err2 == nil && b.Sub(a) > 7*24*time.Hour
 }
 
 // watchDownloads polls for the export zip until it shows up or the context ends. If nobody has the page open
