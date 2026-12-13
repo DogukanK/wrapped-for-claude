@@ -153,3 +153,26 @@ func TestLocalIndexMarked(t *testing.T) {
 		t.Fatal("local index lacks its marker")
 	}
 }
+
+func TestPrintCoverageRetentionTip(t *testing.T) {
+	swept := []covRow{
+		{ID: "stats", Status: "ok", N: 214, From: "2026-01-08", To: "2026-12-10"},
+		{ID: "history", Status: "ok", N: 1120, From: "2026-01-08", To: "2026-12-10"},
+		{ID: "transcripts", Status: "ok", N: 96, From: "2026-11-10", To: "2026-12-10"},
+	}
+	var b strings.Builder
+	printCoverage(&b, swept)
+	if out := b.String(); !strings.Contains(out, "after 30 days by default") || !strings.Contains(out, `"cleanupPeriodDays": 365`) {
+		t.Fatalf("swept transcripts should explain the gap and give the tip, got:\n%s", out)
+	}
+
+	fresh := []covRow{
+		{ID: "history", Status: "ok", N: 40, From: "2026-11-08", To: "2026-12-10"},
+		{ID: "transcripts", Status: "ok", N: 12, From: "2026-11-10", To: "2026-12-10"},
+	}
+	b.Reset()
+	printCoverage(&b, fresh)
+	if strings.Contains(b.String(), "cleanupPeriodDays") {
+		t.Fatalf("no tip when transcripts cover the same span, got:\n%s", b.String())
+	}
+}

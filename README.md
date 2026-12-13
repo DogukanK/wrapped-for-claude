@@ -138,6 +138,13 @@ The browser bundles JSZip and pako. Their notices are included with the [third-p
 | Claude app: Cowork tasks | `<app data>/Claude/local-agent-mode-sessions/` | task count and the same transcript numbers as above |
 | Claude Code on the web | not covered | its sessions live on Anthropic's servers |
 
+Claude Code deletes transcripts after 30 days by default (`cleanupPeriodDays`), while prompt history and daily
+totals are kept. So sessions, prompts, streaks and active days cover the whole year, but the numbers that only
+transcripts hold (tokens, models, API value, lines changed, pull requests, commands, subagents) cover the last
+month or so, and hours for older months are estimated from prompt times. The terminal and the page say when
+this happened. To keep a full year, add `"cleanupPeriodDays": 365` to `~/.claude/settings.json`; it can't bring
+back transcripts that are already gone.
+
 Claude Code data comes in one way: the command, which reads these files itself (`scan.go`). The claude.ai
 export adds chat activity. Open the link in the email. If Claude gives you a manifest JSON, add it on the page
 to find the conversation downloads, then select all those ZIPs together. You can also add unpacked

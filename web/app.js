@@ -48,6 +48,7 @@ const T = {
       ["How is the match with a friend's card worked out?", "From the two cards only, in your browser: the shape of your 24 hours (45%), same persona (15%), your mix of chats and Claude Code (15%), how much of your activity is at night (10%) and how active you are overall (15%)."],
       ["Where do topics and the word of the year come from?", "Topics are guessed from keywords in each chat's title and the start of your first message. Your word of the year is the word you typed most, common words left out. Both are counted in your browser and can be off."],
       ["How is the API value worked out?", "Each reply in your Claude Code transcripts records its model and tokens. We price them at Anthropic's API list rates for that model: input, output, cache reads, and cache writes (1.25× input for 5 minutes, 2× for an hour). Chats on claude.ai are not counted. It is what the same tokens would cost on the API, not what you paid."],
+      ["Why do some cards only cover the last month?", "Claude Code deletes its session transcripts after 30 days by default (the cleanupPeriodDays setting). Tokens, models, API value, lines changed, pull requests, commands and subagents only live in those transcripts, so those cards show the dates they cover.\nYour prompt history and daily totals are kept, so sessions, prompts, streaks and active days still cover the whole year. Hours for months without transcripts are estimated from when you sent prompts.\nTo keep everything next year, add \"cleanupPeriodDays\": 365 to ~/.claude/settings.json. It only keeps what is still on disk."],
       ["Which year do I get?", "This year if you have any activity in it, otherwise your latest year with data."],
       ["What does “more active than X%” compare?", "Only cards that people chose to publish, ranked by chats plus sessions. It shows once 50 cards exist."]
     ],
@@ -120,7 +121,7 @@ const T = {
     lock_p: "Your data never leaves this computer, so this page opens only through the link in the terminal window where wrapped is running. It looks like this:",
     lock_tab: "You can open that link as often as you like, in any browser on this computer. Or press Enter in that window to open a new tab.",
     lock_rerun: "Closed that window? Run the command again:",
-    cov_h: "Found on this machine", cov_wait: "add your export to include chats", cov_missing: "not found", cov_error: "couldn't read", cov_skipped: "not covered yet", cov_since: "first used {d}",
+    cov_h: "Found on this machine", cov_wait: "add your export to include chats", cov_missing: "not found", cov_error: "couldn't read", cov_skipped: "not covered yet", cov_since: "first used {d}", cov_old: "Claude Code deletes transcripts after 30 days by default, so tokens, models, diffs and other detailed numbers cover {from} – {to}. Earlier months come from your prompts and daily totals. To keep a full year next time, set \"cleanupPeriodDays\": 365 in ~/.claude/settings.json.",
     cov: { stats: "Claude Code daily totals", history: "Claude Code prompts", transcripts: "Claude Code transcripts", config: "Claude Code counters", desktop: "Claude app: Code sessions", cowork: "Claude app: Cowork tasks", chats: "claude.ai chats", web: "Claude Code on the web" },
     u_stats: "days", u_history: "prompts", u_transcripts: "files", u_config: "launches", u_desktop: "sessions", u_chats: "chats", u_cowork: "tasks",
     s_hours_k: "This year you spent about", hours_u: "hours with Claude", est: "Estimated from active time.", since: "With Claude since {d}",
@@ -199,6 +200,7 @@ const T = {
       ["Arkadaşımın kartıyla uyum nasıl hesaplanıyor?", "Yalnızca iki karttan, tarayıcında: 24 saatinin şekli (%45), aynı kişilik (%15), sohbet ve Claude Code dengen (%15), aktivitenin ne kadarı gece (%10) ve genel olarak ne kadar aktif olduğun (%15)."],
       ["Konular ve yılın kelimesi nereden geliyor?", "Konular, her sohbetin başlığındaki ve ilk mesajının başındaki anahtar kelimelerden tahmin edilir. Yılın kelimesi en çok yazdığın kelimedir; sık kullanılan kelimeler sayılmaz. İkisi de tarayıcında sayılır, yanılabilir."],
       ["API değeri nasıl hesaplanıyor?", "Claude Code kayıtlarındaki her yanıt, modelini ve token sayılarını yazar. Bunları o modelin Anthropic API liste fiyatıyla çarpıyoruz: girdi, çıktı, önbellekten okuma ve önbelleğe yazma (5 dakikalık için girdinin 1,25 katı, 1 saatlik için 2 katı). claude.ai sohbetleri sayılmaz. Bu, aynı token’ların API’de tutacağı bedel; senin ödediğin tutar değil."],
+      ["Neden bazı kartlar sadece son ayı kapsıyor?", "Claude Code oturum kayıtlarını varsayılan olarak 30 gün sonra siler (cleanupPeriodDays ayarı). Token, model, API değeri, değişen satırlar, pull request, komut ve alt ajan sayıları sadece bu kayıtlarda tutulur. Bu yüzden o kartlar kapsadıkları tarihleri gösterir.\nPrompt geçmişin ve günlük toplamlar silinmez. Oturum, prompt, seri ve aktif gün sayıları yılın tamamını kapsar. Kaydı olmayan ayların saatleri, prompt gönderdiğin zamanlardan tahmin edilir.\nGelecek yıl her şey kalsın istersen ~/.claude/settings.json dosyasına \"cleanupPeriodDays\": 365 ekle. Sadece diskte hâlâ duran kayıtları korur."],
       ["Hangi yılı görüyorum?", "Bu yıl aktiviten varsa bu yılı, yoksa verisi olan en son yılı."],
       ["“%X kadarını geride bıraktın” neyi karşılaştırıyor?", "Yalnızca insanların yayınlamayı seçtiği kartları, sohbet artı oturum sayısına göre. 50 kart yayınlanınca görünür."]
     ],
@@ -271,7 +273,7 @@ const T = {
     lock_p: "Verilerin bu bilgisayardan çıkmaz; bu yüzden bu sayfa yalnızca wrapped'in çalıştığı terminal penceresindeki linkle açılır. Link şöyle görünür:",
     lock_tab: "O linki bu bilgisayardaki herhangi bir tarayıcıda istediğin kadar açabilirsin. Ya da o pencerede Enter'a basıp yeni bir sekme aç.",
     lock_rerun: "O pencereyi kapattın mı? Komutu yeniden çalıştır:",
-    cov_h: "Bu bilgisayarda bulunanlar", cov_wait: "sohbetler için export dosyanı ekle", cov_missing: "bulunamadı", cov_error: "okunamadı", cov_skipped: "henüz kapsanmıyor", cov_since: "ilk kullanım {d}",
+    cov_h: "Bu bilgisayarda bulunanlar", cov_wait: "sohbetler için export dosyanı ekle", cov_missing: "bulunamadı", cov_error: "okunamadı", cov_skipped: "henüz kapsanmıyor", cov_since: "ilk kullanım {d}", cov_old: "Claude Code oturum kayıtlarını varsayılan olarak 30 gün sonra siler. Bu yüzden token, model, değişen satırlar gibi detaylı sayılar {from} – {to} arasını kapsıyor. Önceki aylar prompt geçmişinden ve günlük toplamlardan geliyor. Gelecek yıl tamamı kalsın istersen ~/.claude/settings.json dosyasına \"cleanupPeriodDays\": 365 ekle.",
     cov: { stats: "Claude Code günlük toplamlar", history: "Claude Code prompt'ları", transcripts: "Claude Code oturum kayıtları", config: "Claude Code sayaçları", desktop: "Claude uygulaması: Code oturumları", cowork: "Claude uygulaması: Cowork görevleri", chats: "claude.ai sohbetleri", web: "Web'de Claude Code" },
     u_stats: "gün", u_history: "prompt", u_transcripts: "dosya", u_config: "açılış", u_desktop: "oturum", u_chats: "sohbet", u_cowork: "görev",
     s_hours_k: "Bu yıl Claude'la yaklaşık", hours_u: "saat geçirdin", est: "Aktif süreden tahmin edildi.", since: "{d} tarihinden beri Claude'la",
@@ -1953,6 +1955,12 @@ function renderCoverage() {
       : r.id === "chats" && r.status === "missing" ? t("cov_wait") : t("cov_" + r.status);
     return `<li class="${r.status}"><span>${esc(L().cov[r.id] || r.id)}</span><b>${esc(v)}</b></li>`;
   }).join("");
+  // When prompts or daily totals reach back more than a week before the transcripts, the cleanupPeriodDays sweep took
+  // the rest: say so here, where the dates are on screen. The terminal prints the same note (transcriptsSwept in local.go).
+  const ok = id => COVERAGE.find(r => r.id === id && r.status === "ok" && /^\d{4}-\d{2}-\d{2}$/.test(r.from)), tr = ok("transcripts");
+  const older = ["stats", "history"].map(ok).filter(Boolean).map(r => r.from).sort()[0];
+  const note = $("covnote"), swept = tr && older && (Date.parse(tr.from) - Date.parse(older)) > 7 * 864e5;
+  if (note) { note.hidden = !swept; note.textContent = swept ? t("cov_old", { from: full(tr.from), to: full(tr.to) }) : ""; }
 }
 function chatsArrived() {
   const w = $("chatwait"), root = W.root;
