@@ -22,3 +22,5 @@ jobs:
         run: node --test test/plugin-scan.test.mjs
         env:
           TZ: UTC
+      - name: Story layout guards
+        run: node --test test/css-layout.test.mjs

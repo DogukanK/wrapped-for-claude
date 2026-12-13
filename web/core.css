@@ -166,8 +166,9 @@ h2{font-size:clamp(28px,6.6vw,50px)}
 .list{display:grid;gap:8px;padding:0;margin:0;list-style:none}
 .list li{display:flex;gap:12px;align-items:baseline;padding:10px 14px;border-radius:12px;background:rgb(0 0 0/.12)}
 .c-ink .list li,.c-cobalt .list li{background:rgb(255 255 255/.1)}
-.list time{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.list span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* `* {min-width:0}` lets flex items shrink below their text; the label must never shrink, the title takes the rest and ellipsizes */
+.list time{flex:none;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clock{width:min(74vw,340px);aspect-ratio:1;align-self:center}
 .clock svg{width:100%;height:100%;overflow:visible}
 .clock line{stroke-dasharray:1;stroke-dashoffset:1}
