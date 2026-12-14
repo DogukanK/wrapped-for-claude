@@ -41,8 +41,16 @@
       <p class="ph-hi" id="ph_hi" hidden></p>
       <p class="k" id="hero_k" data-t="hero_k"></p>
       <h1 class="big" data-t="hero_h">Your year with Claude, wrapped.</h1>
-      <p class="lead" data-t="hero_p">Claude chats and Claude Code in one story, with a card to show off.</p>
-      <div class="row" id="hero-actions"><a class="btn lime" href="#paths" data-t="v_cta">Make your own</a></div>
+      <p class="lead" data-t="hero_p">Find your busiest coding hour, longest streak, and Claude Code persona. Get a card to share.</p>
+      <div class="stack" id="hero-actions">
+        <div class="row">
+          <a class="btn lime desk" href="#paths" data-act="copyagent" data-place="hero" data-t="copy_agent">Copy for Claude Code</a>
+          <a class="btn lime mob" href="#paths" data-act="sendpc" data-t="send_pc">Send to my computer</a>
+          <button class="textbtn mob" type="button" data-act="demo" data-t="demo">Watch the demo</button>
+          <a class="textbtn" href="#paths" data-act="setup" data-t="setup_options">Other ways to start</a>
+        </div>
+        <p class="small desk" id="copy-agent-hint" aria-live="polite" data-t="paste_hint">Open Claude Code on your computer, paste the request, and approve Run.</p>
+      </div>
       <p class="count" id="count" hidden></p>
     </div>
     <div class="peek" id="peek">
@@ -108,9 +116,22 @@
           </details>
         </div>
         <div class="stack">
-          <a class="btn alt desk" id="open_cli" data-t="open_cli"></a>
+          <p class="row"><a class="textbtn" href="#paths" data-act="copyagent" data-place="setup" data-t="copy_agent"></a><a class="textbtn desk" id="open_desk" data-act="desktop" data-t="open_desk"></a><a class="textbtn desk" id="open_cli" data-act="cli" data-t="open_cli"></a></p>
           <p class="small desk" data-t="open_note"></p>
-          <p class="row"><a class="textbtn agent-copy" href="/llms.txt" data-act="copyagent" data-t="copy_agent">Copy for Claude Code</a><a class="textbtn desk" id="open_desk" data-t="open_desk"></a></p>
+          <p class="small" id="setup-copy-hint" aria-live="polite" hidden></p>
+          <div class="manual-copy stack" id="manual-copy-wrap" hidden>
+            <label for="manual-copy" data-t="manual_copy"></label>
+            <textarea id="manual-copy" readonly rows="5"></textarea>
+          </div>
+          <details class="more-commands" id="setup-help">
+            <summary data-act="setuphelp" data-t="setup_help"></summary>
+            <div class="small">
+              <details class="more-commands" id="help-remote"><summary data-act="help-topic" data-reason="remote" data-t="help_remote_title"></summary><p data-t="help_browser"></p></details>
+              <details class="more-commands" id="help-history"><summary data-act="help-topic" data-reason="history" data-t="help_history_title"></summary><p data-t="help_history"></p></details>
+              <details class="more-commands" id="help-run"><summary data-act="help-topic" data-reason="run" data-t="help_run_title"></summary><p data-t="help_approval"></p></details>
+              <a href="https://github.com/DogukanK/wrapped-for-claude/issues/new/choose" data-act="support" target="_blank" rel="noopener" data-t="report_issue"></a>
+            </div>
+          </details>
         </div>
       </article>
       <details class="src src-chat" id="chat-import">

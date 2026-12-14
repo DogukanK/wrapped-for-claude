@@ -9,7 +9,10 @@
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,5vw,64px);align-items:center;padding-top:2vh}
 .hero-text{display:grid;gap:16px}
 .hero-text .btn{min-height:44px}
-.hero .big{color:var(--lime);font-size:clamp(40px,7.4vw,88px)}
+.hero-text .small{margin:0}
+.manual-copy{width:100%}
+.manual-copy textarea{box-sizing:border-box;width:100%;resize:vertical;padding:12px;border-radius:12px;border:1px solid currentColor;background:var(--ink);color:var(--paper);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.hero .big{color:var(--lime);font-size:clamp(40px,6.4vw,76px)}
 .count{font-weight:600;margin:0}
 .ph-hi{display:inline-block;background:#d4ff3a;color:#121212;font-weight:600;padding:8px 14px;border-radius:999px;margin:0 0 14px}
 .peek{position:relative;width:clamp(200px,24vw,270px);aspect-ratio:9/17;border-radius:34px;overflow:hidden;background:var(--tomato);border:6px solid #2a2a2a;box-shadow:0 30px 80px rgb(0 0 0/.55);transform:rotate(2.5deg)}

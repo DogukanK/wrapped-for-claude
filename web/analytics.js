@@ -3,6 +3,8 @@
 // URL after "#" is never sent.
 (function () {
   "use strict";
+  // The landing page's looping demo is an iframe, not a visit or a demo start.
+  if (window.top !== window || location.search === "?peek") return;
   var d = document.currentScript.dataset;
   var page = location.origin + location.pathname + location.search;
   var noHash = function (u) { return typeof u === "string" ? u.split("#")[0] : u; };
@@ -60,6 +62,14 @@
         loaded: function (ph) {
           ph.register({ app: "wrapped" });
           ph.capture("$pageview", { $current_url: page });
+          window.wrappedCapture = function (event, properties, beacon) {
+            try {
+              ph.capture(event, { ...properties, $current_url: page },
+                beacon ? { transport: "sendBeacon", send_instantly: true } : undefined);
+            } catch { /* Analytics must never interrupt the experience. */ }
+          };
+          for (const args of window.wrappedEvents || []) window.wrappedCapture(...args);
+          delete window.wrappedEvents;
         }
       });
     });

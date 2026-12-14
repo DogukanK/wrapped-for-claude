@@ -14,12 +14,33 @@ let PUBLIC_HOST = location.host;
 const PEEK = SERVER && location.search === "?peek"; // the silent demo that plays inside the landing page's phone frame
 let SITE = SERVER ? location.host : (PRESET && PRESET.site) || "Wrapped for Claude";
 
+const telemetry = SERVER && !LOCAL && !PRESET && !PEEK && window.top === window &&
+  document.querySelector('script[src="/analytics.js"][data-ph-key]');
+const visitStarted = performance.now();
+let phase = "landing", storyProgress = null;
+function track(event, properties = {}, beacon = false) {
+  if (!telemetry) return;
+  const capture = window.wrappedCapture;
+  if (capture) capture(event, properties, beacon);
+  else if (!beacon) {
+    const queue = window.wrappedEvents ||= [];
+    if (queue.length < 30) queue.push([event, properties]);
+  }
+}
+function setup(method, place = "setup") {
+  phase = "setup";
+  track("wrapped_setup_selected", { method, place });
+}
+if (telemetry) addEventListener("pagehide", () => {
+  track("wrapped_visit_ended", { phase, elapsed_seconds: Math.round((performance.now() - visitStarted) / 1000), ...storyProgress }, true);
+});
+
 // ---------- i18n ----------
 const T = {
   en: {
     hero_k: "Your data is processed on your device.",
     hero_h: "Your year with Claude, wrapped.",
-    hero_p: "Chats and Claude Code in one story, with a card to show off.",
+    hero_p: "Find your busiest coding hour, longest streak, and Claude Code persona. Get a card to share.",
     count: "{n} wraps published so far",
     ph_hi: "Hey, Product Hunters. Make yours today for the Launch Day badge.", ph_hi_after: "Hey, Product Hunters. Thanks for stopping by.",
     demo: "Watch the demo", copy: "Copy", copied: "Copied", go: "Watch my Wrapped",
@@ -27,11 +48,21 @@ const T = {
     preset_h: "{name}'s {year}", preset_go: "Watch it", preset_own: "Or make your own below.", preset_site: "Make your own at {site}",
     path_cc_h: "Run in your terminal",
     path_cc_s: "Needs Node 18 or later. Paste it to open your Claude Code story right away. Your history stays on your device.", see_code: "Read the code", copy_agent: "Copy for Claude Code",
-    open_cli: "Open in Claude Code", open_desk: "Open in the Claude app",
-    open_note: "It opens with the request typed in: press Enter to run it. Nothing opened? Copy it below.",
+    open_cli: "Open in Claude Code CLI", open_desk: "Open Claude Desktop",
+    open_note: "In the app, choose a local Code session. Send the request and approve Run.",
+    paste_hint: "Paste into Claude Code on your computer. Approve Run when asked.",
+    paste_ready: "Copied. Paste into a local Claude Code session, press Enter, then approve Run.",
+    setup_options: "Other ways to start", manual_copy: "Copy this request manually",
+    setup_help: "Wrapped didn’t open?", report_issue: "Report a problem on GitHub",
+    help_remote_title: "I’m using Claude in a browser or cloud session",
+    help_history_title: "Claude Code couldn’t find my history",
+    help_run_title: "The command failed or no browser opened",
+    help_browser: "Using Claude in a browser or a cloud Code session? Open Claude Code on the computer where you usually code, or run the terminal command above on that computer.",
+    help_history: "No local history? Try the machine or user account you code with. For regular Claude conversations, use the chat export below.",
+    help_approval: "Command denied, blocked, or unable to open the browser? Run the terminal command above yourself. It shows a link you can open.",
     path_mob_p: "Send the command to the computer where you use Claude Code.", other_ways: "No Node? Other ways to run it",
     alt_sh: "macOS / Linux, no Node needed:", alt_ps: "Windows PowerShell, no Node needed:", alt_cc: "In Claude Code, add the plugin, then type /wrapped:wrapped",
-    send_pc: "Send command to my computer", show_commands: "Show commands", send_subj: "Wrapped for Claude: run this on your computer", send_body: "Open a terminal on your computer and paste:",
+    send_pc: "Send to my computer", show_commands: "Show commands", send_subj: "Make your Wrapped for Claude on your computer", send_body: "Open this on the computer where you use Claude Code:",
     make_h: "Make yours", make_p: "Start with Claude Code. You can add your chats anytime.",
     chat_only: "Make a Wrapped from Claude chats", chat_add: "Add Claude chats",
     chat_p: "Request an export from Claude. The email gives you a manifest file: drop it here and a button to download your chats appears.", chat_btn: "Open Claude export settings",
@@ -171,7 +202,7 @@ const T = {
   tr: {
     hero_k: "Verilerin cihazında işlenir.",
     hero_h: "Claude'la geçen yılın, paketlendi.",
-    hero_p: "Sohbetlerin ve Claude Code'un tek hikâyede, yanında paylaşmalık bir kart.",
+    hero_p: "En yoğun kodlama saatini, en uzun serini ve Claude Code tarzını gör. Sonucunu kart olarak paylaş.",
     count: "Şimdiye kadar {n} wrapped yayınlandı",
     ph_hi: "Selam Product Hunter. Bugün yaparsan Launch Day rozeti senin.", ph_hi_after: "Selam Product Hunter. Uğradığın için teşekkürler.",
     demo: "Demoyu izle", copy: "Kopyala", copied: "Kopyalandı", go: "Wrapped'imi izle",
@@ -179,11 +210,21 @@ const T = {
     preset_h: "{name}: {year}", preset_go: "İzle", preset_own: "Ya da aşağıdan kendininkini çıkar.", preset_site: "Seninkini {site} adresinde çıkar",
     path_cc_h: "Terminalde çalıştır",
     path_cc_s: "Node 18 veya üstü gerekir. Komutu yapıştır, Claude Code hikâyen hemen açılsın. Geçmişin cihazında kalır.", see_code: "Kodu incele", copy_agent: "Claude Code’a kopyala",
-    open_cli: "Claude Code’da aç", open_desk: "Claude uygulamasında aç",
-    open_note: "İstek yazılı halde açılır, çalıştırmak için Enter’a bas. Bir şey açılmadıysa aşağıdan kopyala.",
+    open_cli: "Claude Code CLI’da aç", open_desk: "Claude Desktop’ı aç",
+    open_note: "Uygulamada yerel bir Code oturumu seç. İsteği gönder ve çalıştırmaya izin ver.",
+    paste_hint: "Bilgisayarındaki Claude Code’a yapıştır. Sorulduğunda çalıştırmaya izin ver.",
+    paste_ready: "Kopyalandı. Yerel Claude Code oturumuna yapıştır, Enter’a bas ve çalıştırmaya izin ver.",
+    setup_options: "Diğer başlama yolları", manual_copy: "Bu isteği elle kopyala",
+    setup_help: "Wrapped açılmadı mı?", report_issue: "GitHub’da sorun bildir",
+    help_remote_title: "Claude’u tarayıcıda veya bulutta kullanıyorum",
+    help_history_title: "Claude Code geçmişimi bulamadı",
+    help_run_title: "Komut çalışmadı veya tarayıcı açılmadı",
+    help_browser: "Claude’u tarayıcıda veya bulutta mı kullanıyorsun? Genelde kod yazdığın bilgisayarda Claude Code’u aç veya yukarıdaki terminal komutunu orada çalıştır.",
+    help_history: "Yerel geçmiş bulunamadıysa kod yazdığın bilgisayarı veya kullanıcı hesabını dene. Normal Claude sohbetleri için aşağıdaki sohbet aktarımını kullan.",
+    help_approval: "Komut engellendiyse veya tarayıcı açılmadıysa yukarıdaki komutu terminalde kendin çalıştır. Açabileceğin bir bağlantı gösterir.",
     path_mob_p: "Komutu Claude Code kullandığın bilgisayara gönder.", other_ways: "Node yok mu? Diğer yollar",
     alt_sh: "macOS / Linux, Node gerekmez:", alt_ps: "Windows PowerShell, Node gerekmez:", alt_cc: "Claude Code’da plugin’i ekle, sonra /wrapped:wrapped yaz",
-    send_pc: "Komutu bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude: bunu bilgisayarında çalıştır", send_body: "Bilgisayarında bir terminal aç ve yapıştır:",
+    send_pc: "Bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude’u bilgisayarında çıkar", send_body: "Bu bağlantıyı Claude Code kullandığın bilgisayarda aç:",
     make_h: "Seninkini çıkar", make_p: "Claude Code ile hemen başla. Sohbetlerini istediğin zaman ekleyebilirsin.",
     chat_only: "Claude sohbetlerinden Wrapped çıkar", chat_add: "Claude sohbetlerini ekle",
     chat_p: "Claude’dan verilerini dışa aktarmasını iste. E-postadan bir manifest dosyası iner: buraya bırakınca sohbetlerini indirme butonu çıkar.", chat_btn: "Claude export ayarlarını aç",
@@ -917,8 +958,31 @@ function play(R, sound = soundOn) {
   CARD = 0; FMT = "post"; NICK = R.name || ""; CAP = null; LINK = null;
   SLIDES = buildSlides(R);
   if (!R.demo && !R.preset) store.set("w4c-mine", JSON.stringify(toShare(R, R.name)));
+  const kind = R.demo ? "demo" : "personal";
+  const source = R.demo ? "demo" : R.coverage.code ? (R.chats ? "combined" : "code") : "chats";
+  phase = kind + "_story";
+  storyProgress = { story_kind: kind, story_source: source, slide_seen: 0, slide_count: SLIDES.length };
+  track("wrapped_story_started", { kind, source });
+  let completed = false;
   $("home").hidden = true;
-  W.play(SLIDES, { title: `Wrapped ${R.year}${R.name ? " · " + R.name : ""}`, sound, fmt, onClose: () => { $("home").hidden = false; if ($("sheet") && $("sheet").open) $("sheet").close(); refreshSources(); } });
+  W.play(SLIDES, {
+    title: `Wrapped ${R.year}${R.name ? " · " + R.name : ""}`, sound, fmt,
+    onSlide(slide) {
+      storyProgress.slide_seen = W.index + 1;
+      storyProgress.furthest_slide = Math.max(storyProgress.furthest_slide || 0, storyProgress.slide_seen);
+      if (slide.last && !completed) {
+        completed = true;
+        phase = kind + "_card";
+        track("wrapped_story_completed", { kind, source });
+      }
+    },
+    onClose() {
+      phase = kind + "_closed";
+      $("home").hidden = false;
+      if ($("sheet") && $("sheet").open) $("sheet").close();
+      refreshSources();
+    },
+  });
   initDeck();
   paintDeck();
 }
@@ -1552,6 +1616,7 @@ function sheetHTML() {
 }
 function openSheet() {
   if (!CUR) return;
+  track("wrapped_share_opened", { kind: CUR.demo ? "demo" : "personal" });
   let d = $("sheet");
   if (!d) {
     d = document.createElement("dialog"); d.id = "sheet"; d.className = "sheet";
@@ -1619,10 +1684,14 @@ function ensureLink() {
     if (!r.ok) throw new Error("fail");
     const j = await r.json();
     store.set("w4c-del-" + j.id, j.token);
+    track("wrapped_share_result", { method: "link", result: "created" });
     const result = { url: j.url, id: j.id, total: j.total, pct: j.pct, cls: j.cls, persona: S.persona };
     if (publishing === request) { LINK = result; note(""); }
     return result;
-  })().finally(() => {
+  })().catch(err => {
+    track("wrapped_issue", { stage: "share", reason: err.message === "rate" ? "rate_limit" : "publish_failed" });
+    throw err;
+  }).finally(() => {
     if (publishing === request) { publishing = null; renderLink(); }
   });
   publishing = request;
@@ -1671,6 +1740,16 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const out = $("shmsg"), act = b.dataset.act, flash = (txt, ms = 1600) => { const old = b.innerHTML; b.querySelector("span") ? (b.querySelector("span").textContent = txt) : (b.textContent = txt); setTimeout(() => { b.innerHTML = old; }, ms); };
+  if (["img", "native", "ig", "copyimg", "copylink", "post", "copyreadme"].includes(act)) {
+    phase = "share";
+    track("wrapped_share_selected", { method: act, kind: CUR?.demo ? "demo" : "personal" });
+  }
+  if (act === "setup") setup("other", "hero");
+  if (act === "demo") play(demoResult());
+  if (act === "desktop" || act === "cli") setup(act);
+  if (act === "setuphelp" && !$("setup-help").open) track("wrapped_help_opened");
+  if (act === "help-topic" && !b.parentElement.open) track("wrapped_help_topic_opened", { reason: b.dataset.reason });
+  if (act === "support") track("wrapped_support_clicked");
   if (act === "again") W.go(0);
   if (act === "deck") stepCard(+b.dataset.v || 1);
   if (act === "sheet") openSheet();
@@ -1683,13 +1762,32 @@ document.addEventListener("click", async e => {
   if (act === "copycap") { if (await copyText(imageCaption())) flash(t("copied")); }
   if (act === "copyagent") {
     e.preventDefault();
-    if (await copyText(agentRequest())) flash(t("copied"));
-    else location.assign(b.href);
+    const request = agentRequest(), place = b.dataset.place;
+    if (await copyText(request)) {
+      setup("claude_code_paste", place);
+      const hint = $(place === "hero" ? "copy-agent-hint" : "setup-copy-hint");
+      hint.hidden = false;
+      hint.dataset.t = "paste_ready";
+      hint.textContent = t("paste_ready");
+    } else {
+      setup("claude_code_manual_copy", place);
+      track("wrapped_issue", { stage: "setup", reason: "clipboard_unavailable" });
+      $("manual-copy-wrap").hidden = false;
+      const field = $("manual-copy");
+      field.value = request;
+      field.focus();
+      field.select();
+    }
   }
   if (act === "sendpc") {
-    const c = commands();
-    const body = `${t("send_body")}\n\n${c.npx}\n\n${t("alt_sh")}\n${c.sh}\n\n${t("alt_ps")}\n${c.ps}\n\n${location.origin}`;
-    if (navigator.share) { try { await navigator.share({ title: t("send_subj"), text: body }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    e.preventDefault();
+    setup("send_to_computer", b.closest("#hero-actions") ? "hero" : "setup");
+    const link = new URL(location.href);
+    link.hash = "";
+    link.searchParams.delete("demo");
+    link.searchParams.set("handoff", "phone");
+    const body = t("send_body") + "\n\n" + link.href;
+    if (navigator.share) { try { await navigator.share({ title: t("send_subj"), text: t("send_body"), url: link.href }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
     location.href = `mailto:?subject=${encodeURIComponent(t("send_subj"))}&body=${encodeURIComponent(body)}`;
   }
   if (act === "cmp") {
@@ -1715,12 +1813,17 @@ document.addEventListener("click", async e => {
     if (!SERVER) { showImage(await exportCanvas(S, CARD, f)); return; } // a private copy runs where downloads may be blocked
     const entry = fileForCard(f);
     let file;
-    try { file = entry.file || await entry.ready; } catch { note(t("sh_image_fail"), true); return; }
+    try { file = entry.file || await entry.ready; } catch {
+      track("wrapped_issue", { stage: "share", reason: "image_failed" });
+      note(t("sh_image_fail"), true);
+      return;
+    }
     // Instagram drops the image when text comes along, so only the general share carries the caption.
     const data = act === "native" ? { files: [file], text: imageCaption() } : { files: [file] };
     if ((act === "native" || act === "ig") && nativeImageShare() && navigator.canShare(data)) {
       try {
         await navigator.share(data);
+        track("wrapped_share_result", { method: act, result: "handed_off" });
         return;
       } catch (err) {
         if (err.name === "AbortError") return;
@@ -1728,10 +1831,12 @@ document.addEventListener("click", async e => {
     }
     if (act === "ig") await copyText(imageCaption());
     download(file, file.name);
+    track("wrapped_share_result", { method: act, result: "download_started" });
     if (out) note(t(act === "ig" ? "sh_ig_tip" : "sh_saved"));
   }
   if (act === "copyimg") {
     const copied = await copyCardImage();
+    track("wrapped_share_result", { method: act, result: copied ? "copied" : "failed" });
     note(t(copied ? "sh_imgcopied" : "sh_image_fail"), !copied);
   }
   if (act === "post" && touchShare()) {
@@ -1758,7 +1863,7 @@ document.addEventListener("click", async e => {
   if (act === "post") {
     const net = b.dataset.net, text = caption(), copied = copyCardImage();
     const tab = window.open("about:blank", "_blank");
-    if (!tab) { note(t("sh_popup")); return; }
+    if (!tab) { track("wrapped_issue", { stage: "share", reason: "popup_blocked" }); note(t("sh_popup")); return; }
     tab.opener = null;
     b.disabled = true;
     try {
@@ -1776,7 +1881,20 @@ document.addEventListener("click", async e => {
   if (act === "copylink" || act === "copycmd") {
     let txt;
     try { txt = act === "copylink" ? b.dataset.url || (await ensureLink()).url : b.previousElementSibling.textContent; } catch (err) { note(t(err.message === "rate" ? "sh_rate" : "sh_fail"), true); return; }
-    if (await copyText(txt)) flash(t("copied"), 1500);
+    const copied = await copyText(txt);
+    if (copied) {
+      flash(t("copied"), 1500);
+      if (act === "copycmd") setup(b.previousElementSibling.dataset.cmd || "terminal");
+    } else if (act === "copycmd") {
+      const command = b.previousElementSibling;
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      track("wrapped_issue", { stage: "setup", reason: "clipboard_unavailable" });
+    }
+    if (act === "copylink") track("wrapped_share_result", { method: act, result: copied ? "copied" : "failed" });
   }
   if (act === "copyreadme") {
     const u = b.dataset.url; // origin/w/<id>; the card image lives at origin/og/<id>.png
@@ -1840,7 +1958,11 @@ function loadKept() {
 }
 function autoPlay() {
   const R = analyze(SRC.chat, SRC.code, false);
-  if (R) play(R); else say(t("e_empty"), true);
+  if (R) play(R);
+  else {
+    track("wrapped_issue", { stage: "story", reason: "empty_history" });
+    say(t("e_empty"), true);
+  }
 }
 async function readEntries(entry, out) {
   if (entry.isFile) { if (/\.(json|zip)$/i.test(entry.name)) out.push(await new Promise((res, rej) => entry.file(res, rej))); return; }
@@ -1881,6 +2003,7 @@ function showExportLinks(links) {
 }
 async function ingest(files) {
   if (!files.length) return;
+  setup("chat_import");
   $("chat-import").open = true;
   const chat = { name: SRC.chat?.name || "", items: [], wordsByYear: {} }, seen = new Set();
   const isConversations = name => /(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name);
@@ -1921,14 +2044,21 @@ async function ingest(files) {
       autoPlay();
       return;
     }
-    if (manifest) say(manifest.length ? "" : t("export_no_parts"), !manifest.length);
-    else say(t(unmatchedZip ? "e_zip" : "e_empty"), true);
+    if (manifest) {
+      track(manifest.length ? "wrapped_export_index_opened" : "wrapped_issue", manifest.length ? {} : { stage: "import", reason: "no_download_links" });
+      say(manifest.length ? "" : t("export_no_parts"), !manifest.length);
+    } else {
+      track("wrapped_issue", { stage: "import", reason: unmatchedZip ? "zip_missing_conversations" : "empty_export" });
+      say(t(unmatchedZip ? "e_zip" : "e_empty"), true);
+    }
   } catch (err) {
+    track("wrapped_issue", { stage: "import", reason: err instanceof SyntaxError ? "invalid_json" : "unreadable_export" });
     say(err instanceof SyntaxError ? t("e_json") : err.message === "shape" ? t("e_unknown", { f: "file" }) : err.message, true);
   }
   refreshSources();
 }
 const drop = $("drop");
+$("exportbtn").addEventListener("click", () => setup("chat_export_settings"));
 $("file").addEventListener("change", e => { ingest([...e.target.files]); e.target.value = ""; });
 // Files can be dropped anywhere on the page.
 const storyOpen = () => W.root && !W.root.hidden;
@@ -2012,8 +2142,9 @@ $("demo").addEventListener("click", () => play(demoResult()));
 function peek() {
   document.body.classList.add("peekmode");
   $("home").hidden = true;
-  const keep = still() ? ["total"] : ["total", "clock", "cc", "auto", "badges", "persona"];
-  W.play(buildSlides(demoResult()).filter(s => keep.includes(s.key)).map(s => ({ ...s, last: false, dur: 3800 })), { sound: false, fmt, loop: !still(), bare: true, canClose: false });
+  const slides = buildSlides(demoResult());
+  const keys = still() ? ["persona"] : ["persona", "clock", "total", "cc", "auto", "badges"];
+  W.play(keys.map(key => slides.find(s => s.key === key)).filter(Boolean).map(s => ({ ...s, last: false, dur: 3800 })), { sound: false, fmt, loop: !still(), bare: true, canClose: false });
 }
 
 // ---------- Shared view ----------
@@ -2058,7 +2189,7 @@ async function showShared(id) {
 // ---------- Boot ----------
 // shortcut: npx always fetches from wrapped.kurnaz.dev; a self-hosted copy would need WRAPPED_ORIGIN set.
 const commands = () => ({
-  npx: "npx wrapped-for-claude",
+  npx: "npx --yes wrapped-for-claude",
   sh: `curl -fsSL ${location.origin}/install.sh | sh`,
   ps: `irm ${location.origin}/install.ps1 | iex`,
   mkt: "/plugin marketplace add DogukanK/wrapped-for-claude",
@@ -2066,16 +2197,20 @@ const commands = () => ({
 });
 // What "Copy for Claude Code" copies and the open-in-Claude links prefill: the agent runs it after the person presses Enter.
 function agentRequest() {
-  const origin = location.origin;
+  const origin = "https://wrapped.kurnaz.dev";
   const request = lang === "tr"
-    ? "Wrapped for Claude hikâyemi bu bilgisayarın tarayıcısında aç. İşletim sistemime uygun komutu çalıştır. Sohbete kişisel verileri veya hikâye adresini yazma. Uzak bir oturumdaysan kurulum bağlantısını göster."
-    : "Open my Wrapped for Claude story in this computer's browser. Run the command for my operating system. Keep my usage data and personal story URL out of chat. In a remote session, show me the setup link.";
+    ? "Wrapped for Claude hikâyemi bu bilgisayarın tarayıcısında açmak istiyorum. Yerel Claude Code oturumundaysan aşağıdaki komutu şimdi terminal aracınla çalıştır ve gerekiyorsa çalıştırma izni iste."
+    : "I want to open my Wrapped for Claude story in this computer's browser. If this is a local Claude Code session, run the following command now with your terminal tool and request approval if required.";
+  const fallback = lang === "tr"
+    ? "Node yoksa işletim sistemine uygun komutu çalıştır. Başarılı olursa tarayıcıyı kontrol etmemi söyle. Aksi halde sebebini söyle ve aşağıdaki ilgili yardım bağlantısını ver. Geçmiş dosyalarımı okuma veya hikâye adresimi sohbete yazma."
+    : "If Node is missing, run the fallback for your OS. On success, ask me to check my browser. Otherwise explain the issue and give me the matching help link below. Do not read my history files yourself or print my story URL.";
   return [
     request,
-    `Node 18+ (any OS): npx wrapped-for-claude --agent`,
+    "npx --yes wrapped-for-claude --agent",
+    fallback,
     `macOS / Linux: curl -fsSL ${origin}/install.sh | sh -s -- --agent`,
     `Windows PowerShell: & ([ScriptBlock]::Create((irm ${origin}/install.ps1))) -Agent`,
-    `${origin}/llms.txt`,
+    `Cloud: ${origin}/?help=remote#setup-help\nNo history: ${origin}/?help=history#setup-help\nBlocked or failed: ${origin}/?help=run#setup-help`,
   ].join("\n\n");
 }
 function applyLang() {
@@ -2139,7 +2274,12 @@ async function takeLink() {
     if (storyOpen()) W.close();
     autoPlay();
     return true;
-  } catch (err) { say(t(err && err.message === "old" ? "e_old" : "e_link"), true); return false; }
+  } catch (err) {
+    track("wrapped_issue", { stage: "setup", reason: err?.message === "old" ? "browser_unsupported" : "invalid_story_link" });
+    say(t(err?.message === "old" ? "e_old" : "e_link"), true);
+    $("status").scrollIntoView();
+    return false;
+  }
 }
 async function boot() {
   if (PEEK) return peek();
@@ -2152,6 +2292,10 @@ async function boot() {
   }
   const shared = /^\/w\/([a-z0-9]{10})$/.exec(location.pathname);
   if (shared && SERVER) return showShared(shared[1]);
+  const params = new URLSearchParams(location.search);
+  if (!params.has("demo") && !location.hash.startsWith("#cc=")) {
+    track("wrapped_landing_viewed", { handoff: params.get("handoff") === "phone" });
+  }
   if (SERVER) {
     // The preview is a 390px-wide phone page, scaled down to whatever the frame measures.
     const fit = () => { const k = $("peek").clientWidth / 390; $("peekf").style.transform = `scale(${k})`; $("peekf").style.height = Math.ceil($("peek").clientHeight / k) + "px"; };
@@ -2166,6 +2310,16 @@ async function boot() {
   refreshSources();
   if (location.hash === "#chats") { $("chat-import").open = true; history.replaceState(null, "", "/"); $("chat-import").scrollIntoView(); } // the command found no Claude Code here
   if (location.hash === "#faqbox" || location.hash === "#paths") $(location.hash.slice(1)).scrollIntoView(); // the page's text arrives with this script, so the browser's own jump lands short
+  if (location.hash === "#setup-help" && !LOCAL) {
+    $("setup-help").open = true;
+    $("setup-help").scrollIntoView();
+    track("wrapped_help_opened", { place: "help_link" });
+    const reason = params.get("help");
+    if (["remote", "history", "run"].includes(reason)) {
+      $("help-" + reason).open = true;
+      track("wrapped_help_topic_opened", { reason, place: "help_link" });
+    }
+  }
   window.addEventListener("hashchange", takeLink); // the command was run again while this page was already open
   const short = /^\/o\/([a-z0-9]{12})$/.exec(location.pathname);
   if (short) {
@@ -2180,7 +2334,6 @@ async function boot() {
     } catch (err) { say(t(err.message === "gone" ? "e_gone" : err.message === "old" ? "e_crypto" : "e_link"), true); $("status").scrollIntoView(); }
   }
   if (await takeLink()) return;
-  const params = new URLSearchParams(location.search);
   if (SERVER && !LOCAL && params.has("demo")) {
     play(demoResult(), false);
     if (params.get("demo") === "cards") W.go(SLIDES.length - 1);

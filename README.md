@@ -63,8 +63,9 @@ the published `SHA256SUMS`, run `wrapped local`, and remove the folder when it s
 `sh -s --`, for example `curl -fsSL .../install.sh | sh -s -- --dry-run`. Or build from source (below) and run
 `./wrapped` (no arguments means `wrapped local`).
 
-Using Claude Code chat? Paste the site link or use “Copy for Claude Code” on the site. The
-[Claude Code guide](https://wrapped.kurnaz.dev/llms.txt) explains how to open the story locally.
+From a local Claude Code chat, use [Copy for Claude Code](https://wrapped.kurnaz.dev), paste the request,
+and approve the command. The request works without installing a plugin. If the browser does not open,
+see [setup help](https://wrapped.kurnaz.dev/#setup-help).
 Agent mode opens a browser on the same computer and keeps the totals and personal link out of
 command output. Use a regular terminal for phone links and other explicit modes.
 
@@ -115,7 +116,8 @@ Flags: `-claude-dir` (default `$CLAUDE_CONFIG_DIR` or `~/.claude`), `-app-dir` (
   link is created at that moment. Saving or copying the card image uploads nothing. Fonts and the zip reader are
   served from this binary.
 - **Analytics on the public site only.** wrapped.kurnaz.dev counts page views with Vercel Web Analytics, Speed
-  Insights, Google Analytics and PostHog. They get the page address without the part after `#`, so they never get
+  Insights, Google Analytics and PostHog. PostHog also counts setup and story progress, share actions and fixed
+  error categories. They get the page address without the part after `#`, so they never get
   your totals or tokens. There is no autocapture and no session recording. Phone-link pages (`/o/…`) and the page
   `wrapped local` serves load no analytics, and a self-hosted server loads none unless you set the `WRAPPED_*`
   analytics variables.
