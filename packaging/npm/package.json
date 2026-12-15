@@ -1,6 +1,6 @@
 {
   "name": "wrapped-for-claude",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Your year with Claude and Claude Code as a tap-through story: API value, hours, streaks, badges and shareable cards. Pure local JS, zero dependencies.",
   "keywords": ["claude", "claude-code", "wrapped", "year-in-review", "mcp", "claude-skill"],
   "homepage": "https://wrapped.kurnaz.dev",
