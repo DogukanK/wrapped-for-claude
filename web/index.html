@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wrapped for Claude | Your Claude and Claude Code year in review</title>
-<meta name="description" content="Turn Claude chats and Claude Code activity into a year-in-review story and shareable cards. Your data is processed on your device.">
+<meta name="description" content="See what your Claude Code tokens would cost on the API, your busiest coding hour, longest streak, and developer persona. Processed locally on your device.">
 <!--OG-->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -41,21 +41,16 @@
       <p class="ph-hi" id="ph_hi" hidden></p>
       <p class="k" id="hero_k" data-t="hero_k"></p>
       <h1 class="big" data-t="hero_h">Your year with Claude, wrapped.</h1>
-      <p class="lead" data-t="hero_p">Find your busiest coding hour, longest streak, and Claude Code persona. Get a card to share.</p>
-      <div class="stack" id="hero-actions">
-        <div class="row">
-          <a class="btn lime desk" href="#paths" data-act="copyagent" data-place="hero" data-t="copy_agent">Copy for Claude Code</a>
-          <a class="btn lime mob" href="#paths" data-act="sendpc" data-t="send_pc">Send to my computer</a>
-          <button class="textbtn mob" type="button" data-act="demo" data-t="demo">Watch the demo</button>
-          <a class="textbtn" href="#paths" data-act="setup" data-t="setup_options">Other ways to start</a>
-        </div>
-        <p class="small desk" id="copy-agent-hint" aria-live="polite" data-t="paste_hint">Open Claude Code on your computer, paste the request, and approve Run.</p>
+      <p class="lead" data-t="hero_p">Find your busiest hour, your coding persona, and what a year with Claude looked like.</p>
+      <div class="row hero-actions" id="hero-actions">
+        <a class="btn lime" href="#paths" data-act="setup" data-t="start_wrap">Make my Wrapped</a>
+        <button class="textbtn" type="button" data-act="demo" data-t="demo">Watch the demo</button>
       </div>
       <p class="count" id="count" hidden></p>
     </div>
     <div class="peek" id="peek">
       <iframe id="peekf" title="Demo preview" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
-      <button class="peek-btn" id="demo" type="button"><span data-t="demo">Watch the demo</span></button>
+      <button class="peek-btn" id="demo" type="button" data-t-aria="demo" aria-label="Watch the demo"><span data-t="sample_story">Sample story</span></button>
     </div>
   </section>
 
@@ -72,88 +67,129 @@
     <h2 data-t="cov_h"></h2>
     <ul class="srcs cov" id="cov" aria-live="polite"></ul>
     <p class="covnote" id="covnote" hidden></p>
+    <div class="cmd" id="covkeep" hidden><code data-cmd="keep"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
   </section>
 
   <section class="make" id="paths">
+    <div class="foe-pill" id="foe-banner" hidden><span id="foe-banner-text"></span><button class="ghost" type="button" data-act="clearfoe" data-t-aria="dismiss_compare" aria-label="Dismiss comparison">✕</button></div>
     <header class="make-head">
-      <h2 data-t="make_h"></h2>
-      <p data-t="make_p"></p>
+      <h2 data-t="make_h" tabindex="-1" id="setup-title">Make yours</h2>
+      <p data-t="make_p">Choose where you use Claude.</p>
     </header>
+    <div class="source-switch" id="source-switch" role="group" data-t-aria="choose_source" aria-label="Choose your source">
+      <button type="button" data-act="choose-source" data-source="code" aria-pressed="true" aria-controls="setup-code">Claude Code</button>
+      <button type="button" data-act="choose-source" data-source="chat" aria-pressed="false" aria-controls="chat-import" data-t="source_chats">Claude chats</button>
+    </div>
     <div class="srcs2">
-      <article class="src src-cc">
-        <h3 data-t="path_cc_h"></h3>
+      <article class="src src-cc" id="setup-code" aria-labelledby="setup-code-title">
+        <h3 id="setup-code-title" tabindex="-1" data-t="setup_code_title">Open your Claude Code story</h3>
         <div class="stack desk">
-          <div class="cmd"><code data-cmd="npx"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-          <p class="small"><span data-t="path_cc_s"></span> <a href="https://github.com/DogukanK/wrapped-for-claude" target="_blank" rel="noopener" data-t="see_code"></a></p>
-          <details class="more-commands">
-            <summary data-t="other_ways"></summary>
-            <div class="stack">
-              <p class="small" data-t="alt_sh"></p>
-              <div class="cmd"><code data-cmd="sh"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="alt_ps"></p>
-              <div class="cmd"><code data-cmd="ps"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="alt_cc"></p>
-              <div class="cmd"><code data-cmd="mkt"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <div class="cmd"><code data-cmd="plug"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-            </div>
-          </details>
+          <p class="setup-lead" data-t="paste_hint"></p>
+          <a class="btn lime" href="#setup-help" data-act="copyagent" data-place="setup" data-t="copy_agent"></a>
         </div>
         <div class="stack mob">
-          <p data-t="path_mob_p"></p>
+          <p class="setup-lead" data-t="path_mob_p"></p>
           <button class="btn lime" type="button" data-act="sendpc" data-t="send_pc"></button>
-          <details class="more-commands">
-            <summary data-t="show_commands"></summary>
-            <div class="stack">
-              <div class="cmd"><code data-cmd="npx"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="alt_sh"></p>
-              <div class="cmd"><code data-cmd="sh"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="alt_ps"></p>
-              <div class="cmd"><code data-cmd="ps"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <p class="small" data-t="alt_cc"></p>
-              <div class="cmd"><code data-cmd="mkt"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-              <div class="cmd"><code data-cmd="plug"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
-            </div>
-          </details>
         </div>
-        <div class="stack">
-          <p class="row"><a class="textbtn" href="#paths" data-act="copyagent" data-place="setup" data-t="copy_agent"></a><a class="textbtn desk" id="open_desk" data-act="desktop" data-t="open_desk"></a><a class="textbtn desk" id="open_cli" data-act="cli" data-t="open_cli"></a></p>
-          <p class="small desk" data-t="open_note"></p>
-          <p class="small" id="setup-copy-hint" aria-live="polite" hidden></p>
-          <div class="manual-copy stack" id="manual-copy-wrap" hidden>
-            <label for="manual-copy" data-t="manual_copy"></label>
-            <textarea id="manual-copy" readonly rows="5"></textarea>
-          </div>
-          <details class="more-commands" id="setup-help">
-            <summary data-act="setuphelp" data-t="setup_help"></summary>
-            <div class="small">
-              <details class="more-commands" id="help-remote"><summary data-act="help-topic" data-reason="remote" data-t="help_remote_title"></summary><p data-t="help_browser"></p></details>
-              <details class="more-commands" id="help-history"><summary data-act="help-topic" data-reason="history" data-t="help_history_title"></summary><p data-t="help_history"></p></details>
-              <details class="more-commands" id="help-run"><summary data-act="help-topic" data-reason="run" data-t="help_run_title"></summary><p data-t="help_approval"></p></details>
-              <a href="https://github.com/DogukanK/wrapped-for-claude/issues/new/choose" data-act="support" target="_blank" rel="noopener" data-t="report_issue"></a>
-            </div>
-          </details>
+        <p class="small setup-note" id="setup-copy-hint" aria-live="polite" hidden></p>
+        <div class="manual-copy stack" id="manual-copy-wrap" hidden>
+          <label for="manual-copy" data-t="manual_copy"></label>
+          <textarea id="manual-copy" readonly rows="5"></textarea>
         </div>
+        <div class="setup-links">
+          <button class="textbtn" type="button" data-act="open-options" data-t="install_options">Terminal and install options</button>
+          <a class="textbtn" href="#setup-help" data-act="setuphelp" data-t="setup_help">Wrapped didn’t open?</a>
+        </div>
+        <section class="setup-help" id="setup-help" hidden aria-labelledby="setup-help-title">
+          <h3 id="setup-help-title" tabindex="-1" data-t="setup_help"></h3>
+          <details id="help-remote" name="wrapped-help"><summary data-act="help-topic" data-reason="remote" data-t="help_remote_title"></summary><p data-t="help_browser"></p></details>
+          <details id="help-history" name="wrapped-help"><summary data-act="help-topic" data-reason="history" data-t="help_history_title"></summary><p data-t="help_history"></p><button class="textbtn" type="button" data-act="choose-source" data-source="chat" data-t="source_chats"></button></details>
+          <details id="help-run" name="wrapped-help"><summary data-act="help-topic" data-reason="run" data-t="help_run_title"></summary><p data-t="help_approval"></p><button class="textbtn" type="button" data-act="open-options" data-t="install_options"></button></details>
+          <details id="help-keep" name="wrapped-help"><summary data-act="help-topic" data-reason="keep" data-t="help_keep_title"></summary><p data-t="help_keep"></p><div class="cmd"><code data-cmd="keep"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div></details>
+          <a class="textbtn" href="https://github.com/DogukanK/wrapped-for-claude/issues/new/choose" data-act="support" target="_blank" rel="noopener" data-t="report_issue"></a>
+        </section>
       </article>
-      <details class="src src-chat" id="chat-import">
-        <summary><span id="chat-import-label"></span></summary>
+      <article class="src src-chat" id="chat-import" hidden aria-labelledby="chat-import-label">
+        <h3 id="chat-import-label" tabindex="-1"></h3>
         <div class="stack">
+          <p class="setup-lead" data-t="chat_p"></p>
+          <a class="btn alt" id="exportbtn" href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener" data-t="chat_btn"></a>
           <label class="drop" id="drop">
             <input type="file" id="file" multiple accept=".zip,.json">
             <span class="drop-h desk" data-t="drop_h"></span>
             <span class="drop-h mob" data-t="drop_h_mob"></span>
             <span class="small desk" data-t="drop_p"></span>
           </label>
+          <p id="chat-import-status" class="msg" aria-live="polite"></p>
           <div id="export-parts" class="export-parts" tabindex="-1" hidden>
             <h3 data-t="export_manifest"></h3>
             <p class="small" data-t="export_parts"></p>
             <div class="row"><span class="row" id="export-part-links"></span><label class="btn alt" id="export-add" for="file" data-t="export_add"></label></div>
           </div>
-          <p class="small" data-t="chat_p"></p>
-          <a class="btn" id="exportbtn" href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener" data-t="chat_btn"></a>
         </div>
-      </details>
+      </article>
     </div>
   </section>
+
+  <dialog class="setup-dialog" id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog" class="install-heading">
+      <h2 id="install-title" data-t="install_options"></h2>
+      <button class="sh-x" type="submit" data-t-aria="close" aria-label="Close">✕</button>
+    </form>
+    <div class="install-body" id="install-methods" role="radiogroup" data-t-aria="choose_method">
+      <h3 data-t="install_terminal_group"></h3>
+      <div class="install-grid">
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-npx" value="npx" checked>
+          <label for="method-npx"><span class="install-icons"><img src="/install/node.png" alt="" width="23" height="23"></span><span data-t="install_npx"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-sh" value="sh">
+          <label for="method-sh"><span class="install-icons"><img src="/install/apple.png" alt="" width="23" height="23"><img src="/install/linux.png" alt="" width="23" height="23"></span><span data-t="install_unix"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-ps" value="ps">
+          <label for="method-ps"><span class="install-icons"><img src="/install/powershell.png" alt="" width="23" height="23"></span><span data-t="install_windows"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-brew" value="brew">
+          <label for="method-brew"><span class="install-icons"><img src="/install/homebrew.png" alt="" width="23" height="23"></span><span>Homebrew</span></label>
+        </div>
+      </div>
+      <h3 data-t="install_claude_group"></h3>
+      <div class="install-grid">
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-mkt" value="mkt">
+          <label for="method-mkt"><span class="install-icons"><img src="/install/claude.png" alt="" width="23" height="23"></span><span data-t="install_plugin"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-skillself" value="skillself">
+          <label for="method-skillself"><span class="install-icons"><img src="/install/agentskills.png" alt="" width="23" height="23"></span><span data-t="install_skill"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-skill" value="skill">
+          <label for="method-skill"><span class="install-icons"><img src="/install/agentskills.png" alt="" width="23" height="23"></span><span data-t="install_skill_catalog"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-skillcurl" value="skillcurl">
+          <label for="method-skillcurl"><span class="install-icons"><img src="/install/markdown.png" alt="" width="23" height="23"></span><span data-t="install_skill_file"></span></label>
+        </div>
+        <div class="install-choice">
+          <input type="radio" name="install-method" id="method-mcp" value="mcp">
+          <label for="method-mcp"><span class="install-icons"><img src="/install/mcp.png" alt="" width="23" height="23"></span><span data-t="install_mcp"></span></label>
+        </div>
+      </div>
+    </div>
+    <div class="install-detail">
+      <p class="small" id="install-description" aria-live="polite"></p>
+      <div class="cmd"><code id="install-command" data-cmd="npx"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+      <div class="cmd" id="install-extra" hidden><code data-cmd="plug"></code><button class="ghost" type="button" data-act="copycmd" data-t="copy"></button></div>
+      <div class="row desk install-links">
+        <a class="textbtn" id="open_desk" data-act="desktop" data-t="open_desk"></a>
+        <a class="textbtn" id="open_cli" data-act="cli" data-t="open_cli"></a>
+      </div>
+    </div>
+  </dialog>
 
   <section class="status" id="status" hidden>
     <ul class="srcs" id="srcs" aria-live="polite"></ul>

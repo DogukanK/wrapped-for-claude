@@ -22,5 +22,11 @@ jobs:
         run: node --test test/plugin-scan.test.mjs
         env:
           TZ: UTC
+      - name: Pure-JS npm launcher & skill installer
+        run: node --test test/npm-cli.test.mjs
+        env:
+          TZ: UTC
+      - name: Web UI i18n & install options integrity
+        run: node --test test/web-integrity.test.mjs
       - name: Story layout guards
         run: node --test test/css-layout.test.mjs

@@ -8,9 +8,10 @@ card to share. Type `/wrapped:wrapped` in Claude Code.
 
 ## What it runs, reads and sends
 
-`/wrapped:wrapped` runs one command, `curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh`. The script downloads the
-prebuilt `wrapped` program for your system from `https://wrapped.kurnaz.dev/dl/` into a temporary folder,
-checks it against the published `SHA256SUMS`, runs it, and removes the folder when it stops.
+`/wrapped:wrapped` runs `wrapped-for-claude --agent` when installed (for example via Homebrew), otherwise runs
+the pure-JavaScript `npx --yes wrapped-for-claude --agent` package (zero dependencies, no binary download), and
+falls back to `curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh -s -- --agent` (checksum-verified prebuilt
+binary) only when neither is on `PATH`.
 
 The program reads Claude Code's history on this computer (`~/.claude` and a few usage counters in `~/.claude.json`; never its tokens or account fields), adds it
 up into totals, and opens the story in your browser. It uploads nothing: the totals travel in the part of the

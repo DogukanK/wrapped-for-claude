@@ -149,19 +149,19 @@ function kinetic(node) {
 
 // ---------- Player ----------
 const DUR = 8000;
-let el = null, host, ticks, who, pauseBtn, muteBtn, fxc;
+let el = null, host, ticks, who, counter, pauseBtn, muteBtn, fxc;
 let slides = [], idx = -1, opts = {}, timer = null, startedAt = 0, remain = 0, paused = false, held = false, holdTimer = null, skipClick = false, raf = 0, wipeTimer = null, iris, pending = null;
 const WIPE = 380; // ms the colour takes to cover the screen; keep in step with .iris.go in core.css
 
 function ensure() {
   if (el) return;
-  el = document.createElement("div"); el.className = "wst"; el.hidden = true;
-  el.innerHTML = `<canvas class="wfx"></canvas><div class="ticks"></div>
-    <div class="top"><span class="who"></span><span><button type="button" class="mute">♪</button><button type="button" class="pause">❚❚</button><button type="button" class="close">✕</button></span></div>
+  el = document.createElement("div"); el.className = "wst"; el.hidden = true; el.tabIndex = -1;
+  el.innerHTML = `<canvas class="wfx"></canvas><div class="ticks" aria-hidden="true"></div>
+    <div class="top"><div class="story-meta"><span class="who"></span><span class="story-counter"></span></div><span><button type="button" class="mute">♪</button><button type="button" class="pause">❚❚</button><button type="button" class="close">✕</button></span></div>
     <div class="slides"></div><i class="iris"></i><button type="button" class="nav l"></button><button type="button" class="nav r"></button>`;
   document.body.append(el);
   const q = s => el.querySelector(s);
-  host = q(".slides"); iris = q(".iris"); ticks = q(".ticks"); who = q(".who"); pauseBtn = q(".pause"); muteBtn = q(".mute"); fxc = q(".wfx");
+  host = q(".slides"); iris = q(".iris"); ticks = q(".ticks"); who = q(".who"); counter = q(".story-counter"); pauseBtn = q(".pause"); muteBtn = q(".mute"); fxc = q(".wfx");
   for (const [sel, dir] of [[".nav.l", -1], [".nav.r", 1]]) {
     const b = q(sel);
     b.addEventListener("click", e => { if (skipClick) return; Sound.kick(); setTimeout(syncMute, 250); go(idx + dir, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); });
@@ -175,7 +175,7 @@ function ensure() {
     b.addEventListener("contextmenu", e => e.preventDefault());
   }
   // U+FE0E after the triangle keeps phones from drawing it as an emoji.
-  pauseBtn.addEventListener("click", () => { paused = !paused; pauseBtn.textContent = paused ? "▶\uFE0E" : "❚❚"; if (paused) { freeze(); Sound.hold(true); } else { thaw(); Sound.hold(false); } });
+  pauseBtn.addEventListener("click", () => { paused = !paused; pauseBtn.textContent = paused ? "▶\uFE0E" : "❚❚"; pauseBtn.setAttribute("aria-label", paused ? opts.labels?.resume || "Resume story" : opts.labels?.pause || "Pause story"); if (paused) { freeze(); Sound.hold(true); } else { thaw(); Sound.hold(false); } });
   muteBtn.addEventListener("click", () => {
     if (!Sound.on) { Sound.setMuted(false); Sound.start(); }
     else if (!Sound.running && !paused) { Sound.setMuted(false); Sound.kick(); } // started without a tap: this tap turns it on
@@ -185,7 +185,7 @@ function ensure() {
   q(".close").addEventListener("click", close);
   addEventListener("keydown", e => {
     if (el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); Sound.kick(); go(idx + 1); }
+    if (e.key === "ArrowRight" || (e.key === " " && !e.target.closest("button,a,summary,select"))) { e.preventDefault(); Sound.kick(); go(idx + 1); }
     if (e.key === "ArrowLeft") { Sound.kick(); go(idx - 1); }
     if (e.key === "Escape") close();
   });
@@ -269,6 +269,7 @@ function go(i, pt) {
   // grow the circle exactly as far as the farthest corner, so the swap follows the moment the screen is covered
   el.style.setProperty("--k", (2.08 * Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy)) / Math.max(1, iris.offsetWidth)).toFixed(3));
   idx = n;
+  counter.textContent = opts.labels?.position?.(idx + 1, slides.length) || (idx + 1) + " / " + slides.length;
   el.className = "wst " + s.cls + (s.last ? " at-last" : "") + (paused ? " paused" : "") + (opts.bare ? " bare" : "");
   [...ticks.children].forEach((x, j) => { x.className = j < n ? "done" : ""; });
   const now = ticks.children[n], ms = s.last ? 0 : s.dur || DUR;
@@ -295,11 +296,17 @@ function play(list, o = {}) {
   host.querySelectorAll(".kin").forEach(kinetic);
   ticks.innerHTML = list.map(() => "<i><b></b></i>").join("");
   who.textContent = o.title || ""; pauseBtn.textContent = "❚❚";
+  pauseBtn.setAttribute("aria-label", o.labels?.pause || "Pause story");
+  muteBtn.setAttribute("aria-label", o.labels?.sound || "Story sound");
+  el.querySelector(".close").setAttribute("aria-label", o.labels?.close || "Close");
+  el.querySelector(".nav.l").setAttribute("aria-label", o.labels?.previous || "Previous slide");
+  el.querySelector(".nav.r").setAttribute("aria-label", o.labels?.next || "Next slide");
   el.querySelector(".close").hidden = o.canClose === false;
   el.hidden = false;
   if (o.sound) { Sound.setMuted(false); Sound.start(); } else if (Sound.on) Sound.setMuted(true);
   syncMute(); setTimeout(syncMute, 400);
   go(0);
+  if (!o.bare) el.focus({ preventScroll: true });
 }
 function close() {
   if (!el || el.hidden) return;

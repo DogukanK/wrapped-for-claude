@@ -133,11 +133,56 @@ func runLocal(args []string) error {
 	port := fl.Int("port", 0, "with the local page: port on 127.0.0.1 (default: a random free port)")
 	dryRun := fl.Bool("dry-run", false, "print the aggregate the page would get, then exit: no server, browser or network")
 	agent := fl.Bool("agent", os.Getenv("CLAUDECODE") == "1" || os.Getenv("CLAUDE_CODE_REMOTE") == "true", "open the story without printing usage data or a personal link")
+	instSkill := fl.Bool("install-skill", false, "install the /wrapped skill into Claude Code (~/.claude/skills/wrapped/SKILL.md) and exit")
+	uninstSkill := fl.Bool("uninstall-skill", false, "remove the /wrapped skill from Claude Code and exit")
+	keepYear := fl.Bool("keep-year", false, "set cleanupPeriodDays to 365 in ~/.claude/settings.json so Claude Code keeps a full year of transcripts")
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
 
 	pub := strings.TrimRight(*public, "/")
+	if *instSkill && *uninstSkill {
+		return errors.New("choose either --install-skill or --uninstall-skill")
+	}
+	if *uninstSkill {
+		dest, removed, err := uninstallSkill(*claudeDir)
+		if err != nil {
+			return err
+		}
+		if removed {
+			fmt.Printf("Removed /wrapped skill (%s).\n", dest)
+		} else {
+			fmt.Printf("No /wrapped skill was installed at %s.\n", dest)
+		}
+		return nil
+	}
+	if *instSkill {
+		dest, err := installSkill(*claudeDir, pub)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Installed /wrapped skill to %s\nType /wrapped inside any Claude Code session to open your story.\n", dest)
+		if *keepYear {
+			if p, _, changed, err := keepFullYear(*claudeDir); err != nil {
+				return err
+			} else if changed {
+				fmt.Printf("Set \"cleanupPeriodDays\": 365 in %s.\n", p)
+			}
+		}
+		return nil
+	}
+	if *keepYear {
+		dest, prev, changed, err := keepFullYear(*claudeDir)
+		if err != nil {
+			return err
+		}
+		if changed {
+			fmt.Printf("Set \"cleanupPeriodDays\": 365 in %s so Claude Code keeps a full year of transcripts.\n", dest)
+		} else {
+			fmt.Printf("%s already keeps %d days of transcripts.\n", dest, prev)
+		}
+		return nil
+	}
 	if *agent {
 		if *noOpen || *offline || *phone || *dryRun {
 			return errors.New("agent mode only opens the local browser; use an ordinary terminal for other modes")
@@ -384,7 +429,7 @@ func printCoverage(w io.Writer, rows []covRow) {
 	}
 	if transcriptsSwept(rows) {
 		fmt.Fprintln(w, "  Older months come from your prompts and daily totals, so the detailed numbers only cover the transcript dates.")
-		fmt.Fprintln(w, `  To keep a full year next time, set "cleanupPeriodDays": 365 in ~/.claude/settings.json.`)
+		fmt.Fprintln(w, `  To keep a full year next time, run with --keep-year (sets "cleanupPeriodDays": 365 in ~/.claude/settings.json).`)
 	}
 }
 

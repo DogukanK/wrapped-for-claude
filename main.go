@@ -700,7 +700,7 @@ func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 		return nil, err
 	}
 	installs := map[string]string{}
-	for _, name := range []string{"install.sh", "install.ps1"} {
+	for _, name := range []string{"install.sh", "install.ps1", "skill.md"} {
 		b, err := fs.ReadFile(static, name)
 		if err != nil {
 			return nil, err
@@ -738,6 +738,7 @@ func (sv *server) routes() http.Handler {
 	mux.HandleFunc("GET /og/{file}", sv.handleOG)
 	mux.HandleFunc("GET /install.sh", sv.handleInstall)
 	mux.HandleFunc("GET /install.ps1", sv.handleInstall)
+	mux.HandleFunc("GET /skill.md", sv.handleInstall)
 	mux.HandleFunc("GET /dl/{file}", sv.handleDL)
 	mux.HandleFunc("GET /dl/{sum}/{file}", sv.handleDL)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, "ok") })
@@ -755,7 +756,7 @@ func (sv *server) routes() http.Handler {
 			origin := sv.origin(r)
 			preview := pagePreview{
 				Title: "Wrapped for Claude | Your Claude and Claude Code year in review",
-				Desc:  "Find your Claude persona, late-night habits and longest streak. Try a sample story or make your own with data processed on your device.",
+				Desc:  "See what your Claude Code tokens would cost on the API, your busiest hour, longest streak and developer persona. Processed locally on your device.",
 				URL:   origin + "/",
 				Image: origin + "/social-preview.png",
 			}
@@ -821,14 +822,43 @@ func (sv *server) setAnalytics(vercel bool, gaID, posthogKey, posthogHost string
 	return nil
 }
 
+// isServerArgs reports whether args start with one of the HTTP server flags rather than a local CLI option.
+func isServerArgs(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	first := strings.TrimLeft(args[0], "-")
+	if i := strings.IndexByte(first, '='); i >= 0 {
+		first = first[:i]
+	}
+	switch first {
+	case "addr", "data", "base-url", "legacy-url", "trust-proxy", "dl", "ip-header":
+		return true
+	}
+	return false
+}
+
 func main() {
-	// No arguments (as npx, brew or a double click run it) means the local flow; the server always gets flags.
+	// No arguments (as npx, brew or a double click run it) or local flags mean the local flow; the server gets server flags.
 	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
 		fmt.Println("wrapped", version)
 		return
 	}
 	if len(os.Args) == 1 || os.Args[1] == "local" {
 		if err := runLocal(os.Args[min(2, len(os.Args)):]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	switch os.Args[1] {
+	case "install-skill", "uninstall-skill", "keep-year":
+		if err := runLocal(append([]string{"--" + os.Args[1]}, os.Args[2:]...)); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if !isServerArgs(os.Args[1:]) {
+		if err := runLocal(os.Args[1:]); err != nil {
 			log.Fatal(err)
 		}
 		return

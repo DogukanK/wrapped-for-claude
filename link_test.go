@@ -106,6 +106,11 @@ func TestTeaser(t *testing.T) {
 	if l := (teaser{Hours: 1, Sessions: 1200, Prompts: 1, Streak: 1}).lines(); l[0] != "1 hour · 1,200 sessions · 1 prompt" {
 		t.Fatalf("lines: %q", l)
 	}
+	aggWithUsage := sampleAgg()
+	aggWithUsage.Detail = &detail{Usage: map[string]*[5]int64{"claude-opus-5-5": {1_000_000, 0, 0, 0, 5_000_000}}}
+	if tz2, ok := makeTeaser(aggWithUsage, time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)); !ok || int(tz2.APICost) != 104 || !strings.Contains(strings.Join(tz2.lines(), "\n"), "~$104 at API rates") {
+		t.Fatalf("api cost teaser: %+v %q", tz2, tz2.lines())
+	}
 }
 
 // The short link's server only ever holds bytes it cannot read; the key in the link decrypts them.

@@ -40,32 +40,53 @@ const T = {
   en: {
     hero_k: "Your data is processed on your device.",
     hero_h: "Your year with Claude, wrapped.",
-    hero_p: "Find your busiest coding hour, longest streak, and Claude Code persona. Get a card to share.",
+    hero_p: "Find your busiest hour, your coding persona, and what a year with Claude looked like.",
+    hero_sub: "Pure local JS · zero binary downloads · runs in ~1 second",
+    start_wrap: "Make my Wrapped", sample_story: "Sample story", sh_link_summary: "Creates a public link to this card.",
+    choose_source: "Choose where you use Claude", source_chats: "Claude chats",
+    setup_code_title: "Open your Claude Code story",
+    install_options: "Terminal and install options", choose_method: "Choose an install method",
+    install_terminal_group: "Run in a terminal", install_claude_group: "Add to Claude Code",
+    install_npx: "Node.js", install_unix: "macOS / Linux", install_windows: "PowerShell",
+    install_plugin: "Plugin", install_skill: "/wrapped skill", install_skill_catalog: "Skills CLI",
+    install_skill_file: "Skill file", install_mcp: "MCP",
+    story_pause: "Pause story", story_resume: "Resume story", story_prev: "Previous slide", story_next: "Next slide", story_position: "{n} / {total}", story_sound: "Story sound", sh_customize: "Edit name and caption", sh_networks: "Share to a specific app", sh_image_options: "More image options",
+    match_title: "Your Claude match", match_how: "How is this calculated?", match_explainer: "The score weighs your daily activity patterns, coding personas, mix of chats and Code, night activity, and total activity.", match_metrics: "Your year side by side",
+    match_empty: "There are no activity totals to compare on these cards.", dismiss_compare: "Dismiss comparison",
     count: "{n} wraps published so far",
     ph_hi: "Hey, Product Hunters. Make yours today for the Launch Day badge.", ph_hi_after: "Hey, Product Hunters. Thanks for stopping by.",
     demo: "Watch the demo", copy: "Copy", copied: "Copied", go: "Watch my Wrapped",
     snd_on: "Sound on", snd_off: "Sound off",
     preset_h: "{name}'s {year}", preset_go: "Watch it", preset_own: "Or make your own below.", preset_site: "Make your own at {site}",
     path_cc_h: "Run in your terminal",
-    path_cc_s: "Needs Node 18 or later. Paste it to open your Claude Code story right away. Your history stays on your device.", see_code: "Read the code", copy_agent: "Copy for Claude Code",
+    path_cc_s: "Pure local JavaScript (Node 18+), no binary download. Paste it to open your Claude Code story right away.", see_code: "Read the code", copy_agent: "Copy for Claude Code",
     open_cli: "Open in Claude Code CLI", open_desk: "Open Claude Desktop",
     open_note: "In the app, choose a local Code session. Send the request and approve Run.",
-    paste_hint: "Paste into Claude Code on your computer. Approve Run when asked.",
+    paste_hint: "Copy the request, paste it into Claude Code on this computer, and approve Run when asked.",
     paste_ready: "Copied. Paste into a local Claude Code session, press Enter, then approve Run.",
     setup_options: "Other ways to start", manual_copy: "Copy this request manually",
     setup_help: "Wrapped didn’t open?", report_issue: "Report a problem on GitHub",
     help_remote_title: "I’m using Claude in a browser or cloud session",
     help_history_title: "Claude Code couldn’t find my history",
     help_run_title: "The command failed or no browser opened",
-    help_browser: "Using Claude in a browser or a cloud Code session? Open Claude Code on the computer where you usually code, or run the terminal command above on that computer.",
+    help_keep_title: "Only the last 30 days show tokens & API value",
+    help_browser: "Using Claude in a browser or a cloud Code session? Open Claude Code on the computer where you usually code, or run the terminal command on that computer.",
     help_history: "No local history? Try the machine or user account you code with. For regular Claude conversations, use the chat export below.",
-    help_approval: "Command denied, blocked, or unable to open the browser? Run the terminal command above yourself. It shows a link you can open.",
-    path_mob_p: "Send the command to the computer where you use Claude Code.", other_ways: "No Node? Other ways to run it",
+    help_approval: "Command denied, blocked, or unable to open the browser? Run the terminal command yourself from Terminal and install options. Press L if you need the story link.",
+    help_keep: "Claude Code deletes transcripts older than 30 days by default. Run this once to keep 365 days in ~/.claude/settings.json:",
+    path_mob_p: "Open this page on the computer where you use Claude Code.",
+    embed_claude: "Add /wrapped inside Claude Code (skill, slash command, MCP or plugin)",
+    alt_skill: "With the skills CLI (adds /wrapped in every project):",
+    alt_skill_self: "Install /wrapped in your personal Claude Code skills.",
+    alt_skill_curl: "Download the skill file with curl.",
+    alt_mcp: "Add Wrapped as a local MCP server for Claude Code.",
+    other_ways: "No Node? Homebrew, curl & PowerShell",
+    alt_brew: "Homebrew on macOS or Linux (on Homebrew 7, run brew trust --formula dogukank/tap/wrapped-for-claude once):",
     alt_sh: "macOS / Linux, no Node needed:", alt_ps: "Windows PowerShell, no Node needed:", alt_cc: "In Claude Code, add the plugin, then type /wrapped:wrapped",
     send_pc: "Send to my computer", show_commands: "Show commands", send_subj: "Make your Wrapped for Claude on your computer", send_body: "Open this on the computer where you use Claude Code:",
-    make_h: "Make yours", make_p: "Start with Claude Code. You can add your chats anytime.",
+    make_h: "Make yours", make_p: "Choose where you use Claude.",
     chat_only: "Make a Wrapped from Claude chats", chat_add: "Add Claude chats",
-    chat_p: "Request an export from Claude. The email gives you a manifest file: drop it here and a button to download your chats appears.", chat_btn: "Open Claude export settings",
+    chat_p: "Request an export from Claude. When the email arrives, add the conversations ZIP or JSON file here.", chat_btn: "Open Claude export settings",
     drop_h: "Drop your Claude export here", drop_p: "ZIP or JSON", drop_h_mob: "Choose ZIP or JSON",
     keep_note: "Remembered in this browser only.", forget: "Forget my data", forgot: "Forgotten.",
     half_cc: "Your Claude Code story is ready. Add chats anytime.", half_chat: "Your chat story is ready. Add Claude Code anytime.", add_btn: "Add",
@@ -89,7 +110,7 @@ const T = {
     src_chat: "Chats", src_code: "Claude Code", n_chats: "{n} chats", n_sessions: "{n} sessions", n_days: "{n} days", n_msgs: "{n} messages", n_words: "{n} words",
     reading: "Reading {f}…", unzip: "Unzipping… {p}%",
     export_manifest: "Download your chats", export_parts: "Claude packs your chats into a ZIP. Download it while signed in to Claude, then add it here.", export_add: "Add the ZIP", export_no_parts: "This manifest has no Claude conversation download links.",
-    range_h: "Data coverage", range_cc: "Claude Code activity", range_details: "Detailed Code sessions", range_chat: "Claude chats", range_no_details: "No detailed sessions found",
+    range_h: "Data coverage", range_cc: "Claude Code activity", range_details: "Detailed Code sessions", range_chat: "Claude chats", range_no_details: "No detailed sessions found", range_keep: "Keep 365 days next time:",
     e_zip: "No conversations.json found in that zip.", e_json: "That file is not valid JSON.", e_unknown: "Could not recognise {f}.", e_empty: "No chats or sessions found in those files.",
     e_link: "That link is damaged. Run the command again.", e_old: "This browser cannot open that link. Update it, or run the command with --offline.",
     seal: "Wrapped for Claude · {year}",
@@ -111,7 +132,7 @@ const T = {
     cv_top_k: "My top tools", cv_cmd_k: "My top commands", cv_grid_k: "My year in squares", cv_grid_s: "{n} active days · best streak {s}", cv_term_k: "my year in the terminal",
     rc_title: "ONE YEAR WITH CLAUDE", rc_order: "Order #{n}", rc_hours: "hours together", rc_lines: "lines written", rc_tok: "tokens read", rc_prs: "pull requests", rc_streak: "best streak (days)", rc_total: "LEVEL", rc_thanks: "Thank you for building with Claude", rc_paid: "PAID IN PROMPTS",
     holo_hp: "LVL", holo_moves: "Signature moves", holo_r: ["Common", "Uncommon", "Rare", "Epic", "Legendary"], holo_weak: "Weakness", holo_weak_v: "a full context window",
-    x_top: "My {year} with Claude: my top tool was {tool}. Make yours. Your chats stay on your device:", x_receipt: "My {year} with Claude, itemised. Make yours. Your chats stay on your device:", x_term: "$ claude --wrapped {year}. Make yours. Your chats stay on your device:",
+    x_top: "My {year} with Claude: my top tool was {tool}. Make yours. Your chats stay on your device:", x_receipt: "My {year} with Claude, itemised. Make yours. Your chats stay on your device:", x_receipt_cost: "My {year} with Claude, itemised: {cost} in API tokens. Make yours. Your chats stay on your device:", x_term: "$ claude --wrapped {year}. Make yours. Your chats stay on your device:", x_term_cost: "$ claude --wrapped {year} ({cost} in API tokens). Make yours. Your chats stay on your device:",
     x_holo: "Pulled a {r} card: {persona}, level {n}. Make yours. Your chats stay on your device:", x_grid: "My {year} with Claude: {n} active days. Make yours. Your chats stay on your device:",
     sh_open: "Share", sh_title: "Share your card", fmt_post: "Post · 4:5", fmt_story: "Story · 9:16", sh_caption: "Caption", sh_copycap: "Copy caption", sh_img_h: "Post the image", sh_link_h: "Post with a link",
     sh_link_note: "The link previews your standard card with its display name, totals and badges.", sh_link_clip: "If your browser allows it, the selected image is also copied so you can paste it in the composer.", sh_copyimg: "Copy image", sh_imgcopied: "Image copied. Paste it into your post.", sh_image_fail: "Could not prepare or copy the image.",
@@ -135,12 +156,15 @@ const T = {
     pct: "More active than {p}% of {n} published wraps.", cls_pct: "{p}% of published cards are {c}.",
     cmp_ph: "Paste a friend's Wrapped link", cmp_btn: "Compare", cmp_bad: "That doesn't look like a Wrapped link.",
     x_text: "My {year} with Claude: {a} · {b} · “{persona}”. Make yours. Your chats stay on your device:",
+    x_text_cost: "My {year} with Claude: {cost} in API tokens · {a} · “{persona}”. Make yours. Your chats stay on your device:",
     x_clock_n: "My {year} with Claude: busiest at {h}:00, mostly after dark. Make yours. Your chats stay on your device:",
     x_clock_d: "My {year} with Claude: busiest at {h}:00, mostly in daylight. Make yours. Your chats stay on your device:",
     x_streak: "My {year} with Claude: {n} days in a row. Make yours. Your chats stay on your device:",
-    v_h: "{name}'s {year} with Claude", v_cta: "Make your own", v_p: "Runs on your computer. Your chats never leave it.", v_404: "This wrap does not exist any more.",
+    v_h: "{name}'s {year} with Claude", v_cta: "Make your own", v_cta_cmp: "Make yours & compare with {name}", v_p: "Runs on your computer. Your chats never leave it.", v_404: "This wrap does not exist any more.",
     tw_h: "You and {name}", tw_pct: "{p}% match", tw: ["Claude twins.", "Close relatives.", "Distant cousins.", "Opposites."],
-    tw_none: "Make yours, then paste this link at the end of your story to see how closely you two match.", tw_tip: "Friends who open it see how closely they match you.", vs_you: "You",
+    tw_none: "Make yours below and come right back — you'll see your match score and a head-to-head VS card automatically.", tw_tip: "Friends who open it see how closely they match you.", vs_you: "You",
+    foe_banner: "Comparing with {name}: make yours below and your match appears at the end.", foe_btn: "Compare & get VS card ↗",
+    vs_save: "Save VS card", vs_copy: "Copy VS card", vs_copied: "VS card copied. Paste it into your reply.", vs_saved: "VS card saved to your downloads.",
     anon: "Someone",
     hero_k_local: "Your data is processed on this computer.",
     welcome_k: "Welcome back", welcome_h_cc: "Your Claude Code chapter is saved in this browser.", welcome_p_cc: "Got the export email from claude.ai? Add the conversation ZIP files or the manifest JSON here.",
@@ -202,32 +226,53 @@ const T = {
   tr: {
     hero_k: "Verilerin cihazında işlenir.",
     hero_h: "Claude'la geçen yılın, paketlendi.",
-    hero_p: "En yoğun kodlama saatini, en uzun serini ve Claude Code tarzını gör. Sonucunu kart olarak paylaş.",
+    hero_p: "En yoğun saatini, kodlama tarzını ve Claude’la geçen yılının nasıl göründüğünü keşfet.",
+    hero_sub: "Saf yerel JS · sıfır binary indirme · ~1 saniyede açılır",
+    start_wrap: "Wrapped’imi çıkar", sample_story: "Örnek hikâye", sh_link_summary: "Bu kart için herkese açık bir bağlantı oluşturur.",
+    choose_source: "Claude’u nerede kullanıyorsun?", source_chats: "Claude sohbetleri",
+    setup_code_title: "Claude Code hikâyeni aç",
+    install_options: "Terminal ve kurulum seçenekleri", choose_method: "Kurulum yöntemi seç",
+    install_terminal_group: "Terminalde çalıştır", install_claude_group: "Claude Code’a ekle",
+    install_npx: "Node.js", install_unix: "macOS / Linux", install_windows: "PowerShell",
+    install_plugin: "Eklenti", install_skill: "/wrapped skill", install_skill_catalog: "Skills CLI",
+    install_skill_file: "Skill dosyası", install_mcp: "MCP",
+    story_pause: "Hikâyeyi duraklat", story_resume: "Hikâyeye devam et", story_prev: "Önceki slayt", story_next: "Sonraki slayt", story_position: "{n} / {total}", story_sound: "Hikâye sesi", sh_customize: "İsmi ve açıklamayı düzenle", sh_networks: "Bir uygulamada paylaş", sh_image_options: "Diğer görsel seçenekleri",
+    match_title: "Claude uyumunuz", match_how: "Uyum nasıl hesaplanır?", match_explainer: "Puanı gün içindeki kullanım düzeniniz, kodlama tarzınız, sohbet ve Code dağılımınız, gece kullanımınız ve toplam etkinliğiniz belirler.", match_metrics: "Yılınız yan yana",
+    match_empty: "Bu kartlarda karşılaştırılabilir kullanım toplamı yok.", dismiss_compare: "Karşılaştırmayı kapat",
     count: "Şimdiye kadar {n} wrapped yayınlandı",
     ph_hi: "Selam Product Hunter. Bugün yaparsan Launch Day rozeti senin.", ph_hi_after: "Selam Product Hunter. Uğradığın için teşekkürler.",
     demo: "Demoyu izle", copy: "Kopyala", copied: "Kopyalandı", go: "Wrapped'imi izle",
     snd_on: "Ses açık", snd_off: "Ses kapalı",
     preset_h: "{name}: {year}", preset_go: "İzle", preset_own: "Ya da aşağıdan kendininkini çıkar.", preset_site: "Seninkini {site} adresinde çıkar",
     path_cc_h: "Terminalde çalıştır",
-    path_cc_s: "Node 18 veya üstü gerekir. Komutu yapıştır, Claude Code hikâyen hemen açılsın. Geçmişin cihazında kalır.", see_code: "Kodu incele", copy_agent: "Claude Code’a kopyala",
+    path_cc_s: "Saf yerel JavaScript (Node 18+), binary indirme yok. Yapıştır, Claude Code hikâyen hemen açılsın.", see_code: "Kodu incele", copy_agent: "Claude Code’a kopyala",
     open_cli: "Claude Code CLI’da aç", open_desk: "Claude Desktop’ı aç",
     open_note: "Uygulamada yerel bir Code oturumu seç. İsteği gönder ve çalıştırmaya izin ver.",
-    paste_hint: "Bilgisayarındaki Claude Code’a yapıştır. Sorulduğunda çalıştırmaya izin ver.",
+    paste_hint: "İsteği kopyala, bu bilgisayardaki Claude Code’a yapıştır ve sorulduğunda çalıştırmaya izin ver.",
     paste_ready: "Kopyalandı. Yerel Claude Code oturumuna yapıştır, Enter’a bas ve çalıştırmaya izin ver.",
     setup_options: "Diğer başlama yolları", manual_copy: "Bu isteği elle kopyala",
     setup_help: "Wrapped açılmadı mı?", report_issue: "GitHub’da sorun bildir",
     help_remote_title: "Claude’u tarayıcıda veya bulutta kullanıyorum",
     help_history_title: "Claude Code geçmişimi bulamadı",
     help_run_title: "Komut çalışmadı veya tarayıcı açılmadı",
-    help_browser: "Claude’u tarayıcıda veya bulutta mı kullanıyorsun? Genelde kod yazdığın bilgisayarda Claude Code’u aç veya yukarıdaki terminal komutunu orada çalıştır.",
+    help_keep_title: "Token ve API değeri neden sadece son 30 günü kapsıyor?",
+    help_browser: "Claude’u tarayıcıda veya bulutta mı kullanıyorsun? Genelde kod yazdığın bilgisayarda Claude Code’u aç veya terminal komutunu orada çalıştır.",
     help_history: "Yerel geçmiş bulunamadıysa kod yazdığın bilgisayarı veya kullanıcı hesabını dene. Normal Claude sohbetleri için aşağıdaki sohbet aktarımını kullan.",
-    help_approval: "Komut engellendiyse veya tarayıcı açılmadıysa yukarıdaki komutu terminalde kendin çalıştır. Açabileceğin bir bağlantı gösterir.",
-    path_mob_p: "Komutu Claude Code kullandığın bilgisayara gönder.", other_ways: "Node yok mu? Diğer yollar",
+    help_approval: "Komut engellendiyse veya tarayıcı açılmadıysa Terminal ve kurulum seçeneklerinden komutu kendin çalıştır. Hikâye bağlantısı için L tuşuna bas.",
+    help_keep: "Claude Code oturum kayıtlarını varsayılan olarak 30 gün sonra siler. ~/.claude/settings.json içinde 365 gün tutmak için bunu bir kez çalıştır:",
+    path_mob_p: "Bu sayfayı Claude Code kullandığın bilgisayarda aç.",
+    embed_claude: "Claude Code içine /wrapped ekle (skill, slash komutu, MCP veya plugin)",
+    alt_skill: "skills CLI ile (her projede /wrapped açar):",
+    alt_skill_self: "Kişisel Claude Code skill’lerine /wrapped komutunu ekle.",
+    alt_skill_curl: "Skill dosyasını curl ile indir.",
+    alt_mcp: "Wrapped’ı Claude Code’a yerel MCP sunucusu olarak ekle.",
+    other_ways: "Node yok mu? Homebrew, curl ve PowerShell",
+    alt_brew: "macOS veya Linux’ta Homebrew (Homebrew 7’de bir kez brew trust --formula dogukank/tap/wrapped-for-claude çalıştır):",
     alt_sh: "macOS / Linux, Node gerekmez:", alt_ps: "Windows PowerShell, Node gerekmez:", alt_cc: "Claude Code’da plugin’i ekle, sonra /wrapped:wrapped yaz",
     send_pc: "Bilgisayarıma gönder", show_commands: "Komutları göster", send_subj: "Wrapped for Claude’u bilgisayarında çıkar", send_body: "Bu bağlantıyı Claude Code kullandığın bilgisayarda aç:",
-    make_h: "Seninkini çıkar", make_p: "Claude Code ile hemen başla. Sohbetlerini istediğin zaman ekleyebilirsin.",
+    make_h: "Seninkini çıkar", make_p: "Claude’u nerede kullanıyorsun?",
     chat_only: "Claude sohbetlerinden Wrapped çıkar", chat_add: "Claude sohbetlerini ekle",
-    chat_p: "Claude’dan verilerini dışa aktarmasını iste. E-postadan bir manifest dosyası iner: buraya bırakınca sohbetlerini indirme butonu çıkar.", chat_btn: "Claude export ayarlarını aç",
+    chat_p: "Claude’dan verilerini dışa aktarmasını iste. E-posta geldiğinde konuşma ZIP veya JSON dosyanı burada ekle.", chat_btn: "Claude export ayarlarını aç",
     drop_h: "Claude export’unu buraya bırak", drop_p: "ZIP veya JSON", drop_h_mob: "ZIP veya JSON seç",
     keep_note: "Sadece bu tarayıcıda hatırlanıyor.", forget: "Verilerimi unut", forgot: "Unutuldu.",
     half_cc: "Claude Code hikâyen hazır. Sohbetlerini istediğin zaman ekleyebilirsin.", half_chat: "Sohbet hikâyen hazır. Claude Code’u istediğin zaman ekleyebilirsin.", add_btn: "Ekle",
@@ -251,7 +296,7 @@ const T = {
     src_chat: "Sohbetler", src_code: "Claude Code", n_chats: "{n} sohbet", n_sessions: "{n} oturum", n_days: "{n} gün", n_msgs: "{n} mesaj", n_words: "{n} kelime",
     reading: "{f} okunuyor…", unzip: "Zip açılıyor… %{p}",
     export_manifest: "Sohbetlerini indir", export_parts: "Claude sohbetlerini bir ZIP’e koyuyor. Claude hesabın açıkken indir, sonra buraya ekle.", export_add: "ZIP’i ekle", export_no_parts: "Bu manifestte Claude sohbetlerini indirmek için bağlantı bulunamadı.",
-    range_h: "Veri kapsamı", range_cc: "Claude Code aktivitesi", range_details: "Ayrıntılı Code oturumları", range_chat: "Claude sohbetleri", range_no_details: "Ayrıntılı oturum bulunamadı",
+    range_h: "Veri kapsamı", range_cc: "Claude Code aktivitesi", range_details: "Ayrıntılı Code oturumları", range_chat: "Claude sohbetleri", range_no_details: "Ayrıntılı oturum bulunamadı", range_keep: "Gelecek sefer 365 gün sakla:",
     e_zip: "Bu zip'te conversations.json yok.", e_json: "Bu dosya geçerli bir JSON değil.", e_unknown: "{f} tanınamadı.", e_empty: "Bu dosyalarda sohbet ya da oturum bulunamadı.",
     e_link: "Bu link bozuk. Komutu yeniden çalıştır.", e_old: "Bu tarayıcı o linki açamıyor. Tarayıcını güncelle ya da komutu --offline ile çalıştır.",
     seal: "Wrapped for Claude · {year}",
@@ -273,7 +318,7 @@ const T = {
     cv_top_k: "En çok kullandığım tool'lar", cv_cmd_k: "En çok çalıştırdığım komutlar", cv_grid_k: "Yılım karelerde", cv_grid_s: "{n} aktif gün · en uzun seri {s}", cv_term_k: "terminalde bir yılım",
     rc_title: "CLAUDE İLE BİR YIL", rc_order: "Sipariş #{n}", rc_hours: "saat birlikte", rc_lines: "satır yazıldı", rc_tok: "token okundu", rc_prs: "pull request", rc_streak: "en uzun seri (gün)", rc_total: "SEVİYE", rc_thanks: "Claude ile ürettiğin için teşekkürler", rc_paid: "PROMPT İLE ÖDENDİ",
     holo_hp: "SVY", holo_moves: "İmza hamleleri", holo_r: ["Sıradan", "Az bulunur", "Nadir", "Epik", "Efsanevi"], holo_weak: "Zayıf noktası", holo_weak_v: "dolu bir context penceresi",
-    x_top: "Claude'la {year} özetim: en çok kullandığım tool {tool}. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_receipt: "Claude'la {year} özetim, kalem kalem. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_term: "$ claude --wrapped {year}. Seninkini çıkar. Sohbetlerin cihazında kalır:",
+    x_top: "Claude'la {year} özetim: en çok kullandığım tool {tool}. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_receipt: "Claude'la {year} özetim, kalem kalem. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_receipt_cost: "Claude'la {year} özetim, kalem kalem: API hesabıyla {cost} değerinde token. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_term: "$ claude --wrapped {year}. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_term_cost: "$ claude --wrapped {year} (API hesabıyla {cost} token). Seninkini çıkar. Sohbetlerin cihazında kalır:",
     x_holo: "{r} kart çıktı: {persona}, seviye {n}. Seninkini çıkar. Sohbetlerin cihazında kalır:", x_grid: "Claude'la {year} özetim: {n} aktif gün. Seninkini çıkar. Sohbetlerin cihazında kalır:",
     sh_open: "Paylaş", sh_title: "Kartını paylaş", fmt_post: "Gönderi · 4:5", fmt_story: "Hikâye · 9:16", sh_caption: "Açıklama", sh_copycap: "Açıklamayı kopyala", sh_img_h: "Görseli paylaş", sh_link_h: "Linkle paylaş",
     sh_link_note: "Link önizlemesinde standart kartın, görünen adın, toplamların ve rozetlerin yer alır.", sh_link_clip: "Tarayıcın izin verirse seçtiğin görsel de kopyalanır. Gönderiye yapıştırabilirsin.", sh_copyimg: "Görseli kopyala", sh_imgcopied: "Görsel kopyalandı. Gönderine yapıştır.", sh_image_fail: "Görsel hazırlanamadı veya kopyalanamadı.",
@@ -297,12 +342,15 @@ const T = {
     pct: "Yayınlanan {n} wrapped içinde %{p} kadarını geride bıraktın.", cls_pct: "Yayınlanan kartların %{p} kadarı {c}.",
     cmp_ph: "Bir arkadaşının Wrapped linkini yapıştır", cmp_btn: "Karşılaştır", cmp_bad: "Bu bir Wrapped linkine benzemiyor.",
     x_text: "Claude'la {year} özetim: {a} · {b} · “{persona}”. Seninkini çıkar. Sohbetlerin cihazında kalır:",
+    x_text_cost: "Claude'la {year} özetim: API hesabıyla {cost} token · {a} · “{persona}”. Seninkini çıkar. Sohbetlerin cihazında kalır:",
     x_clock_n: "Claude'la {year} özetim: en yoğun saatim {h}:00, çoğunlukla gece. Seninkini çıkar. Sohbetlerin cihazında kalır:",
     x_clock_d: "Claude'la {year} özetim: en yoğun saatim {h}:00, çoğunlukla gündüz. Seninkini çıkar. Sohbetlerin cihazında kalır:",
     x_streak: "Claude'la {year} özetim: üst üste {n} gün. Seninkini çıkar. Sohbetlerin cihazında kalır:",
-    v_h: "{name}: Claude'la {year}", v_cta: "Kendininkini çıkar", v_p: "Bilgisayarında çalışır. Sohbetlerin oradan çıkmaz.", v_404: "Bu wrapped artık yok.",
+    v_h: "{name}: Claude'la {year}", v_cta: "Kendininkini çıkar", v_cta_cmp: "Seninkini çıkar ve {name} ile karşılaştır", v_p: "Bilgisayarında çalışır. Sohbetlerin oradan çıkmaz.", v_404: "Bu wrapped artık yok.",
     tw_h: "Sen ve {name}", tw_pct: "%{p} uyum", tw: ["Claude ikizisiniz.", "Yakın akrabasınız.", "Uzak kuzensiniz.", "Zıt kutuplarsınız."],
-    tw_none: "Seninkini çıkar, sonra hikâyenin sonunda bu linki yapıştır; ne kadar benzediğinizi gör.", tw_tip: "Linki açan arkadaşların seninle ne kadar benzediğini görür.", vs_you: "Sen",
+    tw_none: "Aşağıdan kendininkini çıkar; hikâye biter bitmez uyum yüzdeniz ve yan yana VS kartınız otomatik hazır olacak.", tw_tip: "Linki açan arkadaşların seninle ne kadar benzediğini görür.", vs_you: "Sen",
+    foe_banner: "{name} ile karşılaştırıyorsun: aşağıdan kendininkini çıkar, uyumunuz hikâye sonunda görünsün.", foe_btn: "Karşılaştır ve VS kartı al ↗",
+    vs_save: "VS kartını kaydet", vs_copy: "VS kartını kopyala", vs_copied: "VS kartı kopyalandı. Yanıtına yapıştır.", vs_saved: "VS kartı indirilenlere kaydedildi.",
     anon: "Biri",
     hero_k_local: "Verilerin bu bilgisayarda işlenir.",
     welcome_k: "Tekrar hoş geldin", welcome_h_cc: "Claude Code bölümün bu tarayıcıda kayıtlı.", welcome_p_cc: "claude.ai’den export maili geldi mi? Sohbet ZIP’lerini veya manifest JSON dosyasını buraya ekle.",
@@ -831,10 +879,20 @@ function resultCoverage(R) {
   const full = k => dateLabel(k) + " " + k.slice(0, 4);
   const range = r => r.from === r.to ? full(r.from) : full(r.from) + " – " + full(r.to);
   const row = (label, value) => `<div><dt>${te(label)}</dt><dd>${esc(value)}</dd></div>`;
+  const swept = !R.demo && code && details && Date.parse(details.from) - Date.parse(code.from) > 7 * 864e5;
   return `<aside class="result-coverage in" aria-labelledby="result-coverage-heading"><h3 id="result-coverage-heading">${te("range_h")}</h3><dl>
     ${code ? row("range_cc", range(code)) + row("range_details", details ? range(details) : t("range_no_details")) : ""}
     ${chat ? row("range_chat", range(chat)) : ""}
-  </dl></aside>`;
+  </dl>${swept ? `<div class="cov-keep"><span>${te("range_keep")}</span><code>npx --yes wrapped-for-claude --keep-year</code><button class="ghost" type="button" data-act="copycmd">${te("copy")}</button></div>` : ""}</aside>`;
+}
+function foeMatchHTML(R) {
+  if (R.demo || R.preset || !SERVER) return "";
+  const foe = loadFoe();
+  if (!foe) return "";
+  const mine = cleanMine(toShare(R, R.name));
+  if (!mine || JSON.stringify(mine) === JSON.stringify(foe.share)) return "";
+  const p = twin(mine, foe.share), kin = L().tw[p >= 85 ? 0 : p >= 70 ? 1 : p >= 50 ? 2 : 3], who = foe.name || t("anon");
+  return `<div class="foe-match in" style="--d:1.0"><div><b>${te("tw_h", { name: who })} · ${te("tw_pct", { p })}</b><small>${esc(kin)}</small></div><button class="btn" type="button" data-act="openfoe">${te("foe_btn")}</button></div>`;
 }
 function buildSlides(R) {
   const s = [], name = R.name || t("hey");
@@ -946,7 +1004,7 @@ function buildSlides(R) {
       <button class="btn lime sharebtn" type="button" data-act="sheet">${te("sh_open")} <span aria-hidden="true">↗</span></button>
       <div class="row"><button class="btn" type="button" data-act="img">${te("sh_img")}</button><button class="btn alt" type="button" data-act="again">${te("sh_again")}</button></div>
       ${R.demo && SERVER && !LOCAL ? `<button class="btn" type="button" data-act="add">${te("v_cta")}</button>` : half ? `<button class="btn addhalf" type="button" data-act="add" data-v="${half === "half_cc" ? "chat" : "cc"}">${te(half === "half_cc" ? "add_chats_btn" : "add_code_btn")}</button>` : ""}
-    </div>${resultCoverage(R)}`, { last: true });
+    </div>${foeMatchHTML(R)}${resultCoverage(R)}`, { last: true });
   return s;
 }
 
@@ -964,8 +1022,14 @@ function play(R, sound = soundOn) {
   storyProgress = { story_kind: kind, story_source: source, slide_seen: 0, slide_count: SLIDES.length };
   track("wrapped_story_started", { kind, source });
   let completed = false;
+  const returnFocus = document.activeElement;
   $("home").hidden = true;
   W.play(SLIDES, {
+    labels: {
+      pause: t("story_pause"), resume: t("story_resume"), sound: t("story_sound"),
+      close: t("close"), previous: t("story_prev"), next: t("story_next"),
+      position: (n, total) => t("story_position", { n, total }),
+    },
     title: `Wrapped ${R.year}${R.name ? " · " + R.name : ""}`, sound, fmt,
     onSlide(slide) {
       storyProgress.slide_seen = W.index + 1;
@@ -981,6 +1045,7 @@ function play(R, sound = soundOn) {
       $("home").hidden = false;
       if ($("sheet") && $("sheet").open) $("sheet").close();
       refreshSources();
+      if (returnFocus instanceof HTMLElement && returnFocus.closest("#home")) returnFocus.focus({ preventScroll: true });
     },
   });
   initDeck();
@@ -1542,19 +1607,19 @@ function selectCard(i) {
 
 // ---------- Share ----------
 function shareText(S, v = CARD) {
-  const k = CARDS[v] && CARDS[v].ok(S) ? CARDS[v].k : "class", X = S.x || {};
+  const k = CARDS[v] && CARDS[v].ok(S) ? CARDS[v].k : "class", X = S.x || {}, hasCost = X.cost >= 10;
   if (k === "clock") {
     const d = /^[0-9]{24}$/.test(S.hours || "") ? [...S.hours].map(Number) : [], all = d.reduce((a, x) => a + x, 0), late = d.reduce((a, x, h) => a + (h >= 20 || h < 6 ? x : 0), 0);
     return t(all && late / all > 0.5 ? "x_clock_n" : "x_clock_d", { year: S.year, h: pad(S.peakHour) });
   }
   if (k === "streak") return t("x_streak", { year: S.year, n: fmt(S.streak) });
   if (k === "top") return t("x_top", { year: S.year, tool: ((X.tools.length >= 3 ? X.tools : X.cmds)[0] || [""])[0] });
-  if (k === "receipt") return t("x_receipt", { year: S.year });
-  if (k === "term") return t("x_term", { year: S.year });
+  if (k === "receipt") return hasCost ? t("x_receipt_cost", { year: S.year, cost: usd(X.cost) }) : t("x_receipt", { year: S.year });
+  if (k === "term") return hasCost ? t("x_term_cost", { year: S.year, cost: usd(X.cost) }) : t("x_term", { year: S.year });
   if (k === "holo") return t("x_holo", { r: L().holo_r[rarityOf(S.level)], persona: personaOf(S)[0], n: S.level });
   if (k === "grid") return t("x_grid", { year: S.year, n: fmt(S.days) });
-  const n = cardNums(S).map(([v, l]) => `${v} ${l}`);
-  return t("x_text", { year: S.year, a: n[0], b: n[1], persona: personaOf(S)[0] });
+  const n = cardNums(S).map(([val, l]) => `${val} ${l}`);
+  return hasCost ? t("x_text_cost", { year: S.year, cost: usd(X.cost), a: n[0], persona: personaOf(S)[0] }) : t("x_text", { year: S.year, a: n[0], b: n[1], persona: personaOf(S)[0] });
 }
 const DELETE_TOKEN = /^[a-z0-9]{24}$/;
 const HOME = () => (LOCAL ? "https://" + PUBLIC_HOST : SERVER ? location.origin : "");
@@ -1589,28 +1654,33 @@ function linkPanel(url, S, id) {
 function sheetHTML() {
   const S = currentShare(), linkOK = SERVER && !CUR.demo && !CUR.preset, native = nativeImageShare();
   const dest = (act, label, mark, bg, extra = "", logo = "") => `<button class="dest" type="button" data-act="${act}" ${extra}><i style="--c:${bg}" aria-hidden="true">${logo ? platformIcon(logo) : esc(mark)}</i><span>${esc(label)}</span></button>`;
-  return `<div class="sh-head"><div><p class="k">${te("cv_" + CARDS[CARD].k)}</p><h2>${te("sh_title")}</h2></div><button class="sh-x" type="button" data-act="sheetclose" aria-label="${te("close")}">✕</button></div>
+  return `<div class="sh-head"><h2 id="share-title">${te("sh_title")}</h2><button class="sh-x" type="button" data-act="sheetclose" aria-label="${te("close")}">✕</button></div>
   <div class="sh-grid">
     <div class="sh-prev"><div class="sh-frame ${FMT}"><img id="shimg" alt="${esc(cardAlt(S))}"></div>
-      <div class="seg" role="group">${["post", "story"].map(f => `<button type="button" data-act="fmt" data-v="${f}" aria-pressed="${FMT === f}">${te("fmt_" + f)}</button>`).join("")}</div>
-      ${native ? `<button class="btn sh-primary" type="button" data-act="native" disabled>${te("sh_more")}</button>` : ""}</div>
+      <div class="seg" role="group">${["post", "story"].map(f => `<button type="button" data-act="fmt" data-v="${f}" aria-pressed="${FMT === f}">${te("fmt_" + f)}</button>`).join("")}</div></div>
     <div class="sh-main">
-      <div class="sh-edit">
+      <div class="row sh-primary-actions">
+        ${native ? `<button class="btn sh-primary" type="button" data-act="native" disabled>${te("sh_more")}</button>` : ""}
+        <button class="btn ${native ? "alt" : "sh-primary"}" type="button" data-act="img">${te("sh_img")}</button>
+        ${linkOK ? `<button class="btn alt" type="button" data-act="copylink" id="share-link-button" aria-describedby="share-link-note">${te(LINK ? "sh_copy" : "sh_make")}</button>` : ""}
+      </div>
+      ${linkOK ? `<p class="small" id="share-link-note"${LINK ? " hidden" : ""}>${te("sh_link_summary")}</p>` : ""}
+      <p class="small" id="shmsg" aria-live="polite"></p>
+      ${linkOK ? `<div id="pub"></div>` : ""}
+      <details class="sh-disclosure"><summary>${te("sh_customize")}</summary><div class="sh-edit">
         <label class="fld"><span>${te("sh_name")}</span><input id="nick" maxlength="24" autocomplete="nickname" value="${esc(NICK)}"${LINK || publishing ? " readonly" : ""}></label>
         <label class="fld"><span>${te("sh_caption")}</span><textarea id="cap" rows="3" maxlength="280">${esc(CAP ?? defaultCaption(S))}</textarea></label>
         <button class="textbtn" type="button" data-act="copycap">${te("sh_copycap")}</button>
-      </div>
-      <div class="sh-sec sh-img"><h3>${te("sh_img_h")}<small>${te("sh_private")}</small></h3>
-      <div class="dests">
-        ${dest("img", t("sh_img"), "↓", "#121212")}
+      </div></details>
+      <details class="sh-disclosure"><summary>${te("sh_image_options")}</summary><div class="dests">
         ${imageClipboard() ? dest("copyimg", t("sh_copyimg"), "⧉", "#2449ff") : ""}
         ${dest("ig", t("sh_ig"), "", "linear-gradient(45deg,#b84607,#a01d6e,#4f5bd5)", native ? "disabled" : "", "instagram")}
-      </div></div>
-      ${linkOK ? `<div class="sh-sec sh-link"><h3>${te("sh_link_h")}</h3><p class="small">${touchShare() ? te("sh_link_native") : te("sh_link_note") + (imageClipboard() ? " " + te("sh_link_clip") : "")}</p>
-      <div class="dests">${NETS.map(([k, n, c]) => dest("post", n, "", c, `data-net="${k}"`, k)).join("")}${dest("copylink", t("sh_copy"), "⛓", "#d4ff3a;color:#121212")}</div>
-      <div id="pub"></div></div>
-      <details class="cmp"><summary>${te("sh_cmp_h")}</summary><div class="cmpbox"><input id="cmpurl" type="url" inputmode="url" autocomplete="off" placeholder="${te("cmp_ph")}" aria-label="${te("cmp_ph")}"><button class="btn" type="button" data-act="cmp">${te("cmp_btn")}</button></div></details>` : ""}
-      <p class="small" id="shmsg" aria-live="polite"></p>
+      </div></details>
+      ${linkOK ? `<details class="sh-disclosure"><summary>${te("sh_networks")}</summary>
+        <p class="small">${touchShare() ? te("sh_link_native") : te("sh_link_note") + (imageClipboard() ? " " + te("sh_link_clip") : "")}</p>
+        <div class="dests">${NETS.map(([k, n, c]) => dest("post", n, "", c, `data-net="${k}"`, k)).join("")}</div>
+      </details>
+      <details class="cmp sh-disclosure"${loadFoe() ? " open" : ""}><summary>${te("sh_cmp_h")}</summary><div class="cmpbox"><input id="cmpurl" type="url" inputmode="url" autocomplete="off" value="${esc(loadFoe() ? `${HOME()}/w/${loadFoe().id}` : "")}" placeholder="${te("cmp_ph")}" aria-label="${te("cmp_ph")}"><button class="btn" type="button" data-act="cmp">${te("cmp_btn")}</button></div></details>` : ""}
     </div>
   </div>`;
 }
@@ -1620,6 +1690,7 @@ function openSheet() {
   let d = $("sheet");
   if (!d) {
     d = document.createElement("dialog"); d.id = "sheet"; d.className = "sheet";
+    d.setAttribute("aria-labelledby", "share-title");
     document.body.append(d);
     d.addEventListener("keydown", e => e.stopPropagation()); // the story's arrow keys and Escape stay out of the sheet
     d.addEventListener("click", e => { if (e.target === d) d.close(); });
@@ -1712,6 +1783,12 @@ function managementLink(link) {
 function renderLink() {
   const p = $("pub"), nick = $("nick");
   if (nick) nick.readOnly = !!(LINK || publishing); // keep the name matched to the published card
+  const linkButton = $("share-link-button");
+  if (linkButton) {
+    linkButton.disabled = !!publishing;
+    linkButton.textContent = t(LINK ? "sh_copy" : "sh_make");
+    $("share-link-note").hidden = !!LINK;
+  }
   if (!p) return;
   p.innerHTML = LINK ? `<p class="live"><i></i>${te("sh_live")}</p><div class="linkbox"><code>${esc(LINK.url)}</code><button class="ghost" type="button" data-act="copylink" data-url="${esc(LINK.url)}">${te("sh_copy")}</button><button class="ghost" type="button" data-act="del" data-id="${esc(LINK.id)}">${te("sh_del")}</button></div>
     <div class="row"><button class="ghost" type="button" data-act="copyreadme" data-url="${esc(LINK.url)}">${te("sh_readme")}</button></div><p class="small">${te("sh_readme_tip")}</p>
@@ -1744,10 +1821,32 @@ document.addEventListener("click", async e => {
     phase = "share";
     track("wrapped_share_selected", { method: act, kind: CUR?.demo ? "demo" : "personal" });
   }
-  if (act === "setup") setup("other", "hero");
+  if (act === "setup") {
+    e.preventDefault();
+    setup("get_started", "hero");
+    if (location.hash !== "#paths") history.pushState(null, "", "#paths");
+    $("setup-title").focus({ preventScroll: true });
+    $("paths").scrollIntoView();
+  }
+  if (act === "choose-source") {
+    selectSetup(b.dataset.source);
+    setup(b.dataset.source === "chat" ? "chat_setup" : "code_setup");
+    $(b.dataset.source === "chat" ? "chat-import-label" : "setup-code-title").focus({ preventScroll: true });
+  }
+  if (act === "open-options") {
+    setup("install_options");
+    $("install-dialog").showModal();
+  }
   if (act === "demo") play(demoResult());
   if (act === "desktop" || act === "cli") setup(act);
-  if (act === "setuphelp" && !$("setup-help").open) track("wrapped_help_opened");
+  if (act === "setuphelp") {
+    e.preventDefault();
+    $("setup-help").hidden = false;
+    if (location.hash !== "#setup-help") history.pushState(null, "", "#setup-help");
+    track("wrapped_help_opened");
+    $("setup-help-title").focus({ preventScroll: true });
+    $("setup-help").scrollIntoView();
+  }
   if (act === "help-topic" && !b.parentElement.open) track("wrapped_help_topic_opened", { reason: b.dataset.reason });
   if (act === "support") track("wrapped_support_clicked");
   if (act === "again") W.go(0);
@@ -1765,7 +1864,7 @@ document.addEventListener("click", async e => {
     const request = agentRequest(), place = b.dataset.place;
     if (await copyText(request)) {
       setup("claude_code_paste", place);
-      const hint = $(place === "hero" ? "copy-agent-hint" : "setup-copy-hint");
+      const hint = $("setup-copy-hint");
       hint.hidden = false;
       hint.dataset.t = "paste_ready";
       hint.textContent = t("paste_ready");
@@ -1797,11 +1896,43 @@ document.addEventListener("click", async e => {
     const home = LOCAL ? "https://" + PUBLIC_HOST : location.origin;
     window.open(`${home}/w/${m[1]}#vs=${encodeURIComponent(JSON.stringify(cleanMine(currentShare())))}`, "_blank", "noopener");
   }
+  if (act === "openfoe") {
+    const foe = loadFoe();
+    if (!foe || !CUR) return;
+    const home = LOCAL ? "https://" + PUBLIC_HOST : location.origin;
+    track("wrapped_share_selected", { method: "foe_compare", kind: "personal" });
+    window.open(`${home}/w/${foe.id}#vs=${encodeURIComponent(JSON.stringify(cleanMine(currentShare())))}`, "_blank", "noopener");
+  }
+  if (act === "clearfoe") {
+    store.del(KEEP.foe);
+    renderFoeBanner();
+  }
+  if (act === "vsimg" || act === "vscopy") {
+    if (!SHARED_VS) return;
+    const msgEl = $("vsmsg"), sayVS = (m, err) => { if (msgEl) { msgEl.textContent = m; msgEl.classList.toggle("err", !!err); } };
+    try {
+      const { mine, S, id } = SHARED_VS;
+      const blob = drawVersusCard(mine, S).then(toBlob);
+      track("wrapped_share_selected", { method: act, kind: "versus" });
+      if (act === "vscopy" && imageClipboard()) {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        flash(t("copied"), 1500);
+        sayVS(t("vs_copied"));
+        track("wrapped_share_result", { method: act, result: "copied" });
+      } else {
+        download(await blob, `wrapped-for-claude-vs-${id}.png`);
+        sayVS(t("vs_saved"));
+        track("wrapped_share_result", { method: act, result: "download_started" });
+      }
+    } catch {
+      sayVS(t("sh_image_fail"), true);
+    }
+  }
   if (act === "chats") { b.remove(); play(analyze(SRC.chat, SRC.code, false)); const i = SLIDES.findIndex(x => x.ch === 4); if (i > 0) W.go(i); }
   if (act === "add") {
     if (storyOpen()) W.close();
     const want = b.dataset.v || (SRC.code && !SRC.chat ? "chat" : SRC.chat && !SRC.code ? "cc" : "");
-    if (want === "chat") $("chat-import").open = true;
+    if (want) selectSetup(want === "chat" ? "chat" : "code");
     const card = want === "chat" ? $("chat-import") : want === "cc" && !LOCAL ? document.querySelector(".src-cc") : $("paths");
     card.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
     card.classList.remove("glow"); void card.offsetWidth; card.classList.add("glow");
@@ -1911,7 +2042,29 @@ document.addEventListener("click", async e => {
 
 // ---------- Your data: loaded here, remembered here ----------
 const SRC = { chat: null, code: null };
-const KEEP = { code: "w4c-code", chat: "w4c-chat", mine: "w4c-mine" };
+const KEEP = { code: "w4c-code", chat: "w4c-chat", mine: "w4c-mine", foe: "w4c-foe" };
+function saveFoe(id, S) {
+  if (!/^[a-z0-9]{10}$/.test(id || "")) return;
+  const share = cleanMine(S);
+  if (!share) return;
+  store.set(KEEP.foe, JSON.stringify({ id, year: S.year || new Date().getFullYear(), name: String(S.name || "").slice(0, 24), share }));
+}
+function loadFoe() {
+  try {
+    const j = JSON.parse(store.get(KEEP.foe) || "null");
+    if (!j || !/^[a-z0-9]{10}$/.test(j.id || "")) return null;
+    const share = cleanMine(j.share);
+    if (!share) return null;
+    return { id: j.id, year: +j.year || new Date().getFullYear(), name: String(j.name || "").slice(0, 24), share };
+  } catch { return null; }
+}
+function renderFoeBanner() {
+  const el = $("foe-banner"), tx = $("foe-banner-text");
+  if (!el || !tx) return;
+  const foe = SERVER && !LOCAL && !PRESET && !LOCKED ? loadFoe() : null;
+  el.hidden = !foe;
+  if (foe) tx.textContent = t("foe_banner", { name: foe.name || t("anon") });
+}
 const say = (txt, err) => { const m = $("msg"); m.textContent = txt; m.className = "msg" + (err ? " err" : ""); $("status").hidden = !txt && !$("srcs").children.length; };
 function refreshSources() {
   const rows = [];
@@ -1921,6 +2074,7 @@ function refreshSources() {
   $("go").hidden = $("kept").hidden = !rows.length;
   $("half").textContent = rows.length === 1 ? t(SRC.code ? "half_cc" : "half_chat") : "";
   $("status").hidden = !rows.length && !$("msg").textContent;
+  renderFoeBanner();
   renderWelcome();
 }
 // Someone who came back: what this browser remembers, and the one thing left to do.
@@ -2004,13 +2158,19 @@ function showExportLinks(links) {
 async function ingest(files) {
   if (!files.length) return;
   setup("chat_import");
-  $("chat-import").open = true;
+  say("");
+  selectSetup("chat");
+  const tell = (message, error = false) => {
+    const status = $("chat-import-status");
+    status.textContent = message;
+    status.classList.toggle("err", error);
+  };
   const chat = { name: SRC.chat?.name || "", items: [], wordsByYear: {} }, seen = new Set();
   const isConversations = name => /(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name);
   let manifest = null, unmatchedZip = false;
   try {
     for (const f of files) {
-      say(t("reading", { f: f.name }));
+      tell(t("reading", { f: f.name }));
       if (/\.zip$/i.test(f.name)) {
         const zip = await JSZip.loadAsync(f), entries = Object.values(zip.files);
         const conversations = entries.filter(x => !x.dir && isConversations(x.name));
@@ -2024,7 +2184,7 @@ async function ingest(files) {
           } catch { /* optional file */ }
         }
         for (const entry of conversations) {
-          const raw = await entry.async("string", m => say(t("unzip", { p: Math.round(m.percent) })));
+          const raw = await entry.async("string", m => tell(t("unzip", { p: Math.round(m.percent) })));
           addChatExport(JSON.parse(raw), chat, seen);
         }
       } else if (/\.json$/i.test(f.name)) {
@@ -2039,21 +2199,21 @@ async function ingest(files) {
       SRC.chat = chat;
       keepChat(chat);
       showExportLinks([]);
-      say("");
+      tell("");
       refreshSources();
       autoPlay();
       return;
     }
     if (manifest) {
       track(manifest.length ? "wrapped_export_index_opened" : "wrapped_issue", manifest.length ? {} : { stage: "import", reason: "no_download_links" });
-      say(manifest.length ? "" : t("export_no_parts"), !manifest.length);
+      tell(manifest.length ? "" : t("export_no_parts"), !manifest.length);
     } else {
       track("wrapped_issue", { stage: "import", reason: unmatchedZip ? "zip_missing_conversations" : "empty_export" });
-      say(t(unmatchedZip ? "e_zip" : "e_empty"), true);
+      tell(t(unmatchedZip ? "e_zip" : "e_empty"), true);
     }
   } catch (err) {
     track("wrapped_issue", { stage: "import", reason: err instanceof SyntaxError ? "invalid_json" : "unreadable_export" });
-    say(err instanceof SyntaxError ? t("e_json") : err.message === "shape" ? t("e_unknown", { f: "file" }) : err.message, true);
+    tell(err instanceof SyntaxError ? t("e_json") : err.message === "shape" ? t("e_unknown", { f: "file" }) : err.message, true);
   }
   refreshSources();
 }
@@ -2089,8 +2249,9 @@ function renderCoverage() {
   // the rest: say so here, where the dates are on screen. The terminal prints the same note (transcriptsSwept in local.go).
   const ok = id => COVERAGE.find(r => r.id === id && r.status === "ok" && /^\d{4}-\d{2}-\d{2}$/.test(r.from)), tr = ok("transcripts");
   const older = ["stats", "history"].map(ok).filter(Boolean).map(r => r.from).sort()[0];
-  const note = $("covnote"), swept = tr && older && (Date.parse(tr.from) - Date.parse(older)) > 7 * 864e5;
+  const note = $("covnote"), keep = $("covkeep"), swept = tr && older && (Date.parse(tr.from) - Date.parse(older)) > 7 * 864e5;
   if (note) { note.hidden = !swept; note.textContent = swept ? t("cov_old", { from: full(tr.from), to: full(tr.to) }) : ""; }
+  if (keep) keep.hidden = !swept;
 }
 function chatsArrived() {
   const w = $("chatwait"), root = W.root;
@@ -2143,17 +2304,107 @@ function peek() {
   document.body.classList.add("peekmode");
   $("home").hidden = true;
   const slides = buildSlides(demoResult());
-  const keys = still() ? ["persona"] : ["persona", "clock", "total", "cc", "auto", "badges"];
+  const keys = still() ? ["persona"] : ["persona", "cost", "clock", "total", "cc", "badges"];
   W.play(keys.map(key => slides.find(s => s.key === key)).filter(Boolean).map(s => ({ ...s, last: false, dur: 3800 })), { sound: false, fmt, loop: !still(), bare: true, canClose: false });
 }
 
 // ---------- Shared view ----------
+let SHARED_VS = null;
+
+function matchDetails(mine, friend) {
+  const score = twin(mine, friend);
+  const rows = [["st_sessions", "sessions"], ["st_days", "days"], ["st_streak", "streak"],
+    ["st_tools", "tools"], ["st_chats", "chats"], ["st_level", "level"]].flatMap(([label, key]) => {
+    const yours = mine[key] || 0, theirs = friend[key] || 0;
+    if (!yours && !theirs) return [];
+    const max = Math.max(yours, theirs);
+    return [{ label: t(label), yours, theirs, a: yours / max, b: theirs / max }];
+  });
+  return {
+    score: t("tw_pct", { p: score }),
+    description: L().tw[score >= 85 ? 0 : score >= 70 ? 1 : score >= 50 ? 2 : 3],
+    you: { name: t("vs_you"), persona: L().personas[mine.persona]?.[0] || "", level: mine.level },
+    friend: { name: friend.name || t("anon"), persona: personaOf(friend)[0], level: friend.level },
+    rows,
+  };
+}
+
+async function drawVersusCard(mine, S) {
+  const match = matchDetails(mine, S), { score, description, you, friend } = match;
+  const rows = match.rows.slice(0, 5);
+  await loadFonts([cardText(S), score, description, t("match_title"), t("match_metrics"), you.name, friend.name,
+    you.persona, friend.persona, ...rows.map(row => row.label)].join(" "));
+  const K = cardKit({ ...S, persona: "marathoner" });
+  const { WD, HT, X0, INNER, x } = K;
+  const navy = "#181742", paper = "#fff7e7", lime = "#d4ff3a", cobalt = "#2449ff", coral = "#ff825f";
+  x.fillStyle = paper; x.fillRect(0, 0, WD, HT);
+  x.save();
+  x.beginPath(); x.rect(0, 0, WD, 570); x.clip();
+  x.fillStyle = navy; x.fillRect(0, 0, WD, 570);
+  K.blob(WD - 48, 72, 305, cobalt, 0.85);
+  K.blob(14, 490, 190, "#493574", 0.8);
+  x.restore();
+  x.textAlign = "center";
+  x.fillStyle = "#fff"; x.font = "700 28px Inter"; x.fillText(t("match_title"), WD / 2, 115);
+  x.fillStyle = lime; K.fit(score, '400 %px "Archivo Black"', 142, INNER, 60); x.fillText(score, WD / 2, 275);
+  x.fillStyle = paper; K.fit(description, "700 %px Inter", 40, INNER, 25); x.fillText(description, WD / 2, 338);
+
+  x.textAlign = "left";
+  const gap = 24, boxW = (INNER - gap) / 2;
+  [[you, lime, X0], [friend, coral, X0 + boxW + gap]].forEach(([person, bg, bx]) => {
+    x.fillStyle = bg; K.rr(bx, 402, boxW, 188, 26); x.fill();
+    x.fillStyle = navy;
+    K.fit(person.name, '400 %px "Archivo Black"', 54, boxW - 52, 25); x.fillText(person.name, bx + 26, 469, boxW - 52);
+    K.fit(person.persona, "750 %px Inter", 30, boxW - 52, 17); x.fillText(person.persona, bx + 26, 520, boxW - 52);
+    if (person.level) { x.font = "650 23px Inter"; x.fillText(t("level", { n: person.level }), bx + 26, 557); }
+    x.beginPath(); x.arc(bx + boxW - 28, 430, 9, 0, Math.PI * 2);
+    if (person === you) { x.fillStyle = cobalt; x.fill(); }
+    else { x.fillStyle = paper; x.strokeStyle = navy; x.lineWidth = 4; x.fill(); x.stroke(); }
+  });
+
+  x.fillStyle = navy; x.font = '400 34px "Archivo Black"'; x.fillText(t("match_metrics"), X0, 664);
+  const first = 694, rowH = 104;
+  rows.forEach((row, i) => {
+    const y = first + i * rowH, x1 = X0 + 150, width = INNER - 300, axisY = y + 65;
+    x.fillStyle = "#d4c9b5"; x.fillRect(X0, y, INNER, 2);
+    x.textAlign = "left"; x.fillStyle = navy; K.fit(short(row.yours), '400 %px "Archivo Black"', 39, 138, 24); x.fillText(short(row.yours), X0, y + 62);
+    x.textAlign = "right"; K.fit(short(row.theirs), '400 %px "Archivo Black"', 39, 138, 24); x.fillText(short(row.theirs), WD - X0, y + 62);
+    x.textAlign = "center"; x.font = "750 24px Inter"; x.fillText(row.label, WD / 2, y + 36);
+    x.fillStyle = "#d4c9b5"; x.fillRect(x1, axisY - 2, width, 4);
+    x.fillStyle = navy; x.fillRect(x1 + Math.min(row.a, row.b) * width, axisY - 2, Math.abs(row.a - row.b) * width, 4);
+    x.fillStyle = cobalt; x.beginPath(); x.arc(x1 + row.a * width, axisY - 6, 10, 0, Math.PI * 2); x.fill();
+    x.fillStyle = paper; x.strokeStyle = navy; x.lineWidth = 4; x.beginPath(); x.arc(x1 + row.b * width, axisY + 6, 10, 0, Math.PI * 2); x.fill(); x.stroke();
+  });
+  if (!rows.length) {
+    x.textAlign = "left"; x.fillStyle = navy; x.font = "650 25px Inter"; x.fillText(t("match_empty"), X0, 737);
+  }
+
+  x.fillStyle = navy; x.fillRect(X0, HT - 108, INNER, 2);
+  x.textAlign = "left"; x.font = "700 24px Inter"; x.fillText("Wrapped for Claude", X0, HT - 53);
+  x.textAlign = "right"; K.fit(SITE, "700 %px Inter", 25, INNER / 2, 17); x.fillText(SITE, WD - X0, HT - 53);
+  return K.c;
+}
+
 function versus(S, mine) {
-  const p = twin(mine, S), kin = L().tw[p >= 85 ? 0 : p >= 70 ? 1 : p >= 50 ? 2 : 3], who = S.name || t("anon");
-  const rows = [["st_chats", "chats"], ["st_sessions", "sessions"], ["st_tools", "tools"], ["st_days", "days"], ["st_streak", "streak"], ["st_level", "level"]].filter(([, k]) => S[k] || mine[k]);
-  return `<div class="load twin"><p class="k">${te("tw_h", { name: who })}</p><div class="big">${te("tw_pct", { p })}</div><p class="lead">${esc(kin)}</p>
-    <div class="vs">${rows.map(([l, k]) => { const a = mine[k] || 0, b = S[k] || 0, m = Math.max(1, a, b); return `<div><span>${te(l)}</span><i style="width:${Math.max(2, a / m * 100)}%"><b>${short(a)}</b></i><i class="them" style="width:${Math.max(2, b / m * 100)}%"><b>${short(b)}</b></i></div>`; }).join("")}</div>
-    <p class="small key"><i></i>${te("vs_you")}<i class="them"></i>${esc(who)}</p></div>`;
+  const { score, description, you, friend, rows } = matchDetails(mine, S);
+  const participant = (person, cls) => `<div class="match-person ${cls}"><strong>${esc(person.name)}</strong>${person.persona ? `<span>${esc(person.persona)}</span>` : ""}${person.level ? `<small>${te("level", { n: person.level })}</small>` : ""}</div>`;
+  const metrics = rows.map(row => {
+    const a = 100 * row.a, b = 100 * row.b;
+    return `<tr><td>${fmt(row.yours)}</td><th scope="row">${esc(row.label)}
+      <span class="match-track" aria-hidden="true" style="--a:${a}%;--b:${b}%;--lo:${Math.min(a,b)}%;--hi:${Math.max(a,b)}%"><i></i><b></b><em></em></span>
+      </th><td>${fmt(row.theirs)}</td></tr>`;
+  }).join("");
+  return `<section class="twin" aria-labelledby="match-title">
+    <header class="match-head"><h1 id="match-title">${te("match_title")}</h1>
+      <p class="match-score">${esc(score)}</p><p class="match-description">${esc(description)}</p>
+    </header>
+    <div class="match-people">${participant(you, "match-you")}${participant(friend, "match-friend")}</div>
+    <div class="match-body"><div class="match-bar"><h2>${te("match_metrics")}</h2></div>
+      ${rows.length ? `<table class="match-table"><thead><tr><th scope="col"><i class="match-mark yours" aria-hidden="true"></i> ${esc(you.name)}</th><td></td><th scope="col">${esc(friend.name)} <i class="match-mark theirs" aria-hidden="true"></i></th></tr></thead><tbody>${metrics}</tbody></table>` : `<p>${te("match_empty")}</p>`}
+      <div class="twin-actions"><button class="btn lime" type="button" data-act="vsimg">${te("vs_save")}</button>${imageClipboard() ? `<button class="btn alt" type="button" data-act="vscopy">${te("vs_copy")}</button>` : ""}</div>
+      <p class="small" id="vsmsg" aria-live="polite"></p>
+      <details class="match-method"><summary>${te("match_how")}</summary><p>${te("match_explainer")}</p></details>
+    </div></section>`;
 }
 async function showShared(id) {
   const el = $("shared");
@@ -2166,7 +2417,8 @@ async function showShared(id) {
   let j = null;
   try { const r = await fetch("/api/share/" + encodeURIComponent(id)); if (r.ok) j = await r.json(); } catch { /* handled below */ }
   if (!j) { el.innerHTML = `<header class="bar"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Wrapped for Claude</a></header><h1 class="big" style="font-size:clamp(30px,7vw,56px)">${te("v_404")}</h1><a class="btn lime" href="/">${te("v_cta")}</a>`; return; }
-  const S = j.share, own = !!store.get("w4c-del-" + id);
+  const S = j.share, own = !!store.get("w4c-del-" + id), who = S.name || t("anon");
+  if (!own) saveFoe(id, S);
   if (!showShared.hooked) { showShared.hooked = true; addEventListener("hashchange", () => { if (/^#vs=/.test(location.hash)) showShared(id); }); }
   const vs = /^#vs=(.{2,2000})$/.exec(location.hash);
   if (vs) {
@@ -2175,25 +2427,58 @@ async function showShared(id) {
   }
   let mine = null;
   try { mine = cleanMine(JSON.parse(store.get(KEEP.mine) || "null")); } catch { mine = null; }
+  SHARED_VS = !own && mine ? { id, S, mine } : null;
+  const ctaLabel = !own && !mine ? te("v_cta_cmp", { name: who }) : te("v_cta");
   el.innerHTML = `<header class="bar"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Wrapped for Claude</a></header>
-    <h1 class="big" style="font-size:clamp(30px,7vw,56px);color:var(--lime)">${te("v_h", { name: S.name || t("anon"), year: S.year })}</h1>
-    ${cardSlot()}
+    ${SHARED_VS ? `${versus(S, mine)}<div class="shared-card"><h2>${te("v_h", { name: who, year: S.year })}</h2>${cardSlot()}</div>` :
+      `<div class="shared-preview"><div class="shared-intro"><h1 class="big">${te("v_h", { name: who, year: S.year })}</h1>
+        ${own ? "" : `<p>${te("tw_none")}</p>`}
+        <a class="btn lime" href="/#paths">${ctaLabel}</a></div><div class="shared-card">${cardSlot()}</div></div>`}
     ${j.total >= 50 ? `<p class="k">${te("pct", { p: j.pct, n: fmt(j.total) })}</p>${clsLine(S.persona, j.cls)}` : ""}
-    ${own ? `<div class="load"><div class="share" id="pub">${linkPanel(location.origin + "/w/" + id, S, id)}</div></div>` : mine ? versus(S, mine) : `<p class="lead">${te("tw_none")}</p>`}
-    <a class="btn lime go" href="/#paths">${te("v_cta")}</a><p class="small">${te("v_p")} <a href="/#faqbox">${te("faq_link")}</a></p>
+    ${own ? `<div class="load"><div class="share" id="pub">${linkPanel(location.origin + "/w/" + id, S, id)}</div></div>` : ""}
+    <p class="small">${te("v_p")} <a href="/#faqbox">${te("faq_link")}</a></p>
     ${S.badges.length ? `<div class="c-cobalt" style="padding:20px;border-radius:24px">${badgeWall(S.badges)}</div>` : ""}
     <footer class="foot small">${te("foot")}</footer>`;
   paintCard(el.querySelector("img[data-card]"), S);
 }
 
+function selectSetup(source) {
+  const chat = source === "chat" || !!LOCAL;
+  $("setup-code").hidden = chat;
+  $("chat-import").hidden = !chat;
+  $("source-switch").querySelectorAll("[data-source]").forEach(button => {
+    button.setAttribute("aria-pressed", String((button.dataset.source === "chat") === chat));
+  });
+}
+
+const installDescriptions = {
+  npx: "path_cc_s", sh: "alt_sh", ps: "alt_ps", brew: "alt_brew", mkt: "alt_cc",
+  skillself: "alt_skill_self", skill: "alt_skill", skillcurl: "alt_skill_curl", mcp: "alt_mcp",
+};
+function renderInstallMethod() {
+  const method = $("install-methods").querySelector(":checked").value;
+  const command = $("install-command");
+  command.dataset.cmd = method;
+  command.textContent = commands()[method];
+  $("install-description").textContent = t(installDescriptions[method]);
+  $("install-extra").hidden = method !== "mkt";
+}
+$("install-methods").addEventListener("change", renderInstallMethod);
+
 // ---------- Boot ----------
 // shortcut: npx always fetches from wrapped.kurnaz.dev; a self-hosted copy would need WRAPPED_ORIGIN set.
 const commands = () => ({
   npx: "npx --yes wrapped-for-claude",
+  brew: "brew install dogukank/tap/wrapped-for-claude && wrapped-for-claude",
   sh: `curl -fsSL ${location.origin}/install.sh | sh`,
   ps: `irm ${location.origin}/install.ps1 | iex`,
+  skill: "npx skills add DogukanK/wrapped-for-claude",
+  skillself: "npx --yes wrapped-for-claude --install-skill",
+  skillcurl: `mkdir -p ~/.claude/skills/wrapped && curl -fsSL ${location.origin}/skill.md -o ~/.claude/skills/wrapped/SKILL.md`,
+  mcp: "claude mcp add -s user wrapped -- npx -y wrapped-for-claude --mcp",
   mkt: "/plugin marketplace add DogukanK/wrapped-for-claude",
   plug: "/plugin install wrapped@kurnaz-dev",
+  keep: "npx --yes wrapped-for-claude --keep-year",
 });
 // What "Copy for Claude Code" copies and the open-in-Claude links prefill: the agent runs it after the person presses Enter.
 function agentRequest() {
@@ -2216,11 +2501,13 @@ function agentRequest() {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-t-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.tAria)); });
   if (LOCAL) $("hero_k").textContent = t("hero_k_local");
   renderCoverage();
   $("lang").textContent = lang === "tr" ? "EN" : "TR";
   $("snd").textContent = "♪ " + t(soundOn ? "snd_on" : "snd_off");
   const win = /Windows/i.test(navigator.userAgent);
+  renderInstallMethod();
   const cmd = commands();
   document.querySelectorAll("[data-cmd]").forEach(el => { el.textContent = cmd[el.dataset.cmd]; });
   // Documented deep links: the Claude Code CLI (code.claude.com/docs/en/deep-links) and the desktop app's Code tab.
@@ -2305,17 +2592,18 @@ async function boot() {
     $("peek").classList.add("live");
   } else { $("paths").hidden = $("priv").hidden = $("faqbox").hidden = true; $("peek").classList.add("bare"); } // a private copy has no server: no command to fetch, no preview to frame
   $("hero-actions").hidden = !SERVER || !!LOCAL;
-  if (LOCAL) { document.querySelector(".src-cc").hidden = true; $("chat-import").open = true; } // the local server reads Claude Code itself; there is no command to run
+  if (LOCAL) { $("source-switch").hidden = true; selectSetup("chat"); } // the local server reads Claude Code itself; there is no command to run
   loadKept();
   refreshSources();
-  if (location.hash === "#chats") { $("chat-import").open = true; history.replaceState(null, "", "/"); $("chat-import").scrollIntoView(); } // the command found no Claude Code here
+  if (location.hash === "#chats") { selectSetup("chat"); history.replaceState(null, "", "/"); $("chat-import").scrollIntoView(); } // the command found no Claude Code here
   if (location.hash === "#faqbox" || location.hash === "#paths") $(location.hash.slice(1)).scrollIntoView(); // the page's text arrives with this script, so the browser's own jump lands short
   if (location.hash === "#setup-help" && !LOCAL) {
-    $("setup-help").open = true;
+    selectSetup("code");
+    $("setup-help").hidden = false;
     $("setup-help").scrollIntoView();
     track("wrapped_help_opened", { place: "help_link" });
     const reason = params.get("help");
-    if (["remote", "history", "run"].includes(reason)) {
+    if (["remote", "history", "run", "keep"].includes(reason)) {
       $("help-" + reason).open = true;
       track("wrapped_help_topic_opened", { reason, place: "help_link" });
     }

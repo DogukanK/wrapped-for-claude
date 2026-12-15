@@ -20,6 +20,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strconv"
@@ -98,7 +99,48 @@ func fragmentLink(public string, raw []byte) string {
 // (analyze in web/app.js), so the numbers match the first slides.
 type teaser struct {
 	Year, Hours, Sessions, Prompts, Streak, Peak int
+	APICost                                      float64
 	Tools                                        []string
+}
+
+var apiPriceRules = []struct {
+	re              *regexp.Regexp
+	in, out, cached float64
+}{
+	{regexp.MustCompile(`(fable|mythos)-5-2`), 8, 40, 0.2},
+	{regexp.MustCompile(`(fable|mythos)-5-1`), 10, 50, 0.25},
+	{regexp.MustCompile(`fable|mythos`), 10, 50, 1},
+	{regexp.MustCompile(`opus-5-5`), 4, 20, 0.2},
+	{regexp.MustCompile(`opus-4(-[01])?(-20|$)|3-opus`), 15, 75, 1.5},
+	{regexp.MustCompile(`opus`), 5, 25, 0.5},
+	{regexp.MustCompile(`sonnet-5-5`), 2, 10, 0.1},
+	{regexp.MustCompile(`sonnet-5`), 2, 10, 0.2},
+	{regexp.MustCompile(`sonnet`), 3, 15, 0.3},
+	{regexp.MustCompile(`haiku-5-5`), 0.1, 0.5, 0.01},
+	{regexp.MustCompile(`3-5-haiku`), 0.8, 4, 0.08},
+	{regexp.MustCompile(`3-haiku`), 0.25, 1.25, 0.03},
+	{regexp.MustCompile(`haiku`), 1, 5, 0.1},
+}
+
+// estimateAPICost prices detail.Usage at Anthropic's API list rates, matching apiCost in web/app.js.
+func estimateAPICost(d *detail) float64 {
+	if d == nil {
+		return 0
+	}
+	total := 0.0
+	for model, u := range d.Usage {
+		if u == nil {
+			continue
+		}
+		for _, r := range apiPriceRules {
+			if r.re.MatchString(model) {
+				inp, w5, w1h, read, outp := float64(max(0, u[0])), float64(max(0, u[1])), float64(max(0, u[2])), float64(max(0, u[3])), float64(max(0, u[4]))
+				total += (inp*r.in + w5*r.in*1.25 + w1h*r.in*2 + read*r.cached + outp*r.out) / 1e6
+				break
+			}
+		}
+	}
+	return total
 }
 
 func makeTeaser(agg *codeAgg, now time.Time) (teaser, bool) {
@@ -191,6 +233,7 @@ func makeTeaser(agg *codeAgg, now time.Time) (teaser, bool) {
 	for i := 0; i < len(tools) && i < 3; i++ {
 		tz.Tools = append(tz.Tools, tools[i].k)
 	}
+	tz.APICost = estimateAPICost(agg.Detail)
 	return tz, true
 }
 
@@ -216,6 +259,9 @@ func (tz teaser) lines() []string {
 		first = append(first, plural(tz.Prompts, "prompt", "prompts"))
 	}
 	var second []string
+	if tz.APICost >= 1 {
+		second = append(second, fmt.Sprintf("~$%s at API rates", group(int(math.Round(tz.APICost)))))
+	}
 	if tz.Streak > 1 {
 		second = append(second, fmt.Sprintf("%d-day streak", tz.Streak))
 	}

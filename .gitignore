@@ -34,6 +34,7 @@ data-*.zip
 *.png
 !/web/social-preview.png
 !/web/social/*.png
+!/web/install/*.png
 *.jpg
 *.jpeg
 *.gif

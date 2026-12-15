@@ -2,7 +2,7 @@
 
 <h1 align="center">Wrapped for Claude</h1>
 
-<p align="center">Your year with Claude and Claude Code as a tap-through story:<br>hours, streaks, tools, badges, a level and a card to share.</p>
+<p align="center">Your year with Claude and Claude Code as a tap-through story:<br>API token value, hours, streaks, tools, badges, a level and a card to share.</p>
 
 <p align="center">
   <a href="https://wrapped.kurnaz.dev"><img src="https://img.shields.io/badge/Get_your_Wrapped-wrapped.kurnaz.dev-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Get your Wrapped"></a>
@@ -34,14 +34,24 @@
 npx wrapped-for-claude
 ```
 
-<p align="center"><sub>No Node? <a href="#install">curl, PowerShell and the <code>/wrapped:wrapped</code> plugin</a> work too. Like it? A ⭐ helps others find it.</sub></p>
+<p align="center"><sub>Pure local JS, zero dependencies, no binary download. <a href="#install">Homebrew, <code>/wrapped</code> skill, MCP, curl & PowerShell</a> work too. Like it? A ⭐ helps others find it.</sub></p>
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Anthropic or Spotify. "Claude" is a
 > trademark of Anthropic.
 
 ## Install
 
-On macOS or Linux:
+With Node 18 or later, on macOS, Linux or Windows (runs locally in pure JavaScript, zero dependencies, no binary download):
+
+    npx wrapped-for-claude
+
+With Homebrew on macOS or Linux (prebuilt binary, no Go or Node needed):
+
+    brew trust --formula dogukank/tap/wrapped-for-claude   # Homebrew 7 asks you to trust a tap first
+    brew install dogukank/tap/wrapped-for-claude
+    wrapped-for-claude
+
+On macOS or Linux without Node or Homebrew:
 
     curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh
 
@@ -49,18 +59,34 @@ On Windows, in PowerShell:
 
     irm https://wrapped.kurnaz.dev/install.ps1 | iex
 
-With Node 18 or later, on any of them:
+### Add `/wrapped` inside Claude Code (skill, slash command, MCP or plugin)
 
-    npx wrapped-for-claude
+Pick whichever fits your workflow — all of them scan locally and keep usage numbers out of the chat transcript:
 
-In Claude Code, add the plugin and type `/wrapped:wrapped`:
+- **With the `skills` CLI** (gives you `/wrapped` in every project):
 
-    /plugin marketplace add DogukanK/wrapped-for-claude
-    /plugin install wrapped@kurnaz-dev
+      npx skills add DogukanK/wrapped-for-claude
 
-The scripts download the prebuilt `wrapped` program for your system into a temporary folder, check it against
+- **With `npx` or Homebrew** (writes `~/.claude/skills/wrapped/SKILL.md`):
+
+      npx wrapped-for-claude --install-skill
+
+- **Plain Markdown via `curl`** (inspectable 40-line `SKILL.md`, zero binaries):
+
+      mkdir -p ~/.claude/skills/wrapped && curl -fsSL https://wrapped.kurnaz.dev/skill.md -o ~/.claude/skills/wrapped/SKILL.md
+
+- **Local MCP server** (works in both Claude Code and Claude Desktop):
+
+      claude mcp add -s user wrapped -- npx -y wrapped-for-claude --mcp
+
+- **Claude Code plugin marketplace** (adds `/wrapped:wrapped`):
+
+      /plugin marketplace add DogukanK/wrapped-for-claude
+      /plugin install wrapped@kurnaz-dev
+
+The `install.sh` and `install.ps1` scripts download the prebuilt `wrapped` program for your system into a temporary folder, check it against
 the published `SHA256SUMS`, run `wrapped local`, and remove the folder when it stops. Pass flags through with
-`sh -s --`, for example `curl -fsSL .../install.sh | sh -s -- --dry-run`. Or build from source (below) and run
+`sh -s --`, for example `curl -fsSL .../install.sh | sh -s -- --dry-run`. `npx wrapped-for-claude` runs the scan directly in Node.js and downloads the Go binary only for local-server modes (`--offline`, `-port`, summaries over 60 KB, or auto-importing an export ZIP from `~/Downloads`). Or build from source (below) and run
 `./wrapped` (no arguments means `wrapped local`).
 
 From a local Claude Code chat, use [Copy for Claude Code](https://wrapped.kurnaz.dev), paste the request,
@@ -95,7 +121,7 @@ program runs. A tab opened without either code explains how to get in, and Enter
 tab. It watches Downloads for a single-file ZIP export. For exports split into parts, select the conversation
 ZIP files together in the browser. The local server stops when you close the tab, or after `-max-life` (2h).
 
-Flags: `-claude-dir` (default `$CLAUDE_CONFIG_DIR` or `~/.claude`), `-app-dir` (the Claude desktop app's data folder), `-downloads`, `-public`, `-phone`, `-offline`, `-no-open`, `-dry-run`; with the local page also `-port` and `-max-life`.
+Flags: `-claude-dir` (default `$CLAUDE_CONFIG_DIR` or `~/.claude`), `-app-dir` (the Claude desktop app's data folder), `-downloads`, `-public`, `-phone`, `-offline`, `-no-open`, `-dry-run`, `--install-skill`, `--uninstall-skill`, `--keep-year`; with `npx` also `--mcp` and `--binary`; with the local page also `-port` and `-max-life`.
 
 ## What leaves your machine
 
@@ -144,7 +170,7 @@ Claude Code deletes transcripts after 30 days by default (`cleanupPeriodDays`), 
 totals are kept. So sessions, prompts, streaks and active days cover the whole year, but the numbers that only
 transcripts hold (tokens, models, API value, lines changed, pull requests, commands, subagents) cover the last
 month or so, and hours for older months are estimated from prompt times. The terminal and the page say when
-this happened. To keep a full year, add `"cleanupPeriodDays": 365` to `~/.claude/settings.json`; it can't bring
+this happened. To keep a full year from today onward, run `npx wrapped-for-claude --keep-year` (sets `"cleanupPeriodDays": 365` in `~/.claude/settings.json`); it can't bring
 back transcripts that are already gone.
 
 Claude Code data comes in one way: the command, which reads these files itself (`scan.go`). The claude.ai

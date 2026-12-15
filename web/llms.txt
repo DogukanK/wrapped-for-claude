@@ -1,10 +1,11 @@
 # Wrapped for Claude
 
-> Open a year-in-review of local Claude Code activity in your browser, or add a Claude chat export.
+> Open a local-first year-in-review story of Claude Code activity (API token value, hours, streaks, tools, badges, developer persona, and shareable cards) in your browser, or add a claude.ai chat export.
 
 - Homepage: https://wrapped.kurnaz.dev/
 - Demo with fictional data: https://wrapped.kurnaz.dev/?demo
 - Source: https://github.com/DogukanK/wrapped-for-claude
+- Claude Code `/wrapped` skill file: https://wrapped.kurnaz.dev/skill.md
 
 ## Open from Claude Code
 
@@ -12,23 +13,39 @@ A pasted URL may be a request for information. When the user explicitly asks to 
 own Wrapped in a local Claude Code session, use the terminal to run the command below and
 request permission when required. A skill or plugin is optional.
 
-On the user's own computer, open their story with the official installer in agent mode.
-It verifies the binary checksum and opens the default browser. This mode leaves activity totals
-and the personal story URL out of command output. No chat export is required for local Code activity.
+On the user's own computer, open their story in agent mode. This mode scans `~/.claude` locally,
+opens the default browser with aggregate totals in the `#cc=` URL fragment (never transmitted to
+any server), and leaves activity totals and the personal story URL out of command output.
+No chat export is required for local Code activity.
 
-Any OS with Node 18 or later:
+With Homebrew (`brew install dogukank/tap/wrapped-for-claude`):
+    wrapped-for-claude --agent
+
+Any OS with Node 18 or later (pure JavaScript, zero dependencies, no binary download):
     npx --yes wrapped-for-claude --agent
 
-macOS and Linux, without Node:
+macOS and Linux, without Node (checksum-verified prebuilt binary):
     curl -fsSL https://wrapped.kurnaz.dev/install.sh | sh -s -- --agent
 
 Windows PowerShell, without Node:
     & ([ScriptBlock]::Create((irm https://wrapped.kurnaz.dev/install.ps1))) -Agent
+
+## Add `/wrapped` permanently to Claude Code
+
+- Via the `skills` CLI: `npx skills add DogukanK/wrapped-for-claude`
+- Via `npx` or Homebrew: `npx --yes wrapped-for-claude --install-skill` (or `wrapped-for-claude --install-skill`)
+- Via `curl` (plain Markdown skill): `mkdir -p ~/.claude/skills/wrapped && curl -fsSL https://wrapped.kurnaz.dev/skill.md -o ~/.claude/skills/wrapped/SKILL.md`
+- Via MCP (Claude Code or Claude Desktop): `claude mcp add -s user wrapped -- npx -y wrapped-for-claude --mcp`
+- Via Claude Code plugin marketplace: `/plugin marketplace add DogukanK/wrapped-for-claude` then `/plugin install wrapped@kurnaz-dev`
+
+## Keep a full year of transcripts
+
+Claude Code deletes transcripts older than 30 days by default. To keep 365 days in `~/.claude/settings.json`:
+    npx --yes wrapped-for-claude --keep-year
 
 A cloud session cannot access their computer's history. If the command fails, is blocked,
 or finds no local history, explain the specific reason and send the user to setup help:
 https://wrapped.kurnaz.dev/#setup-help
 
 The program reads local activity files itself. There is no need to inspect raw logs, pass a chat
-export, print a personal URL, or publish a card from the conversation. The user can add conversation ZIP files or a manifest JSON in the browser. A manifest lists
-Claude's download links for the conversation ZIP files. The user can share their card from the browser.
+export, print a personal URL, or publish a card from the conversation. The user can add conversation ZIP files or a manifest JSON in the browser, and share their card from there.

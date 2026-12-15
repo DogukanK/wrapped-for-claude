@@ -1,14 +1,17 @@
 {
   "name": "wrapped-for-claude",
   "version": "1.2.0",
-  "description": "Your year with Claude and Claude Code as a tap-through story. Runs on your computer.",
-  "keywords": ["claude", "claude-code", "wrapped", "year-in-review"],
+  "description": "Your year with Claude and Claude Code as a tap-through story: API value, hours, streaks, badges and shareable cards. Pure local JS, zero dependencies.",
+  "keywords": ["claude", "claude-code", "wrapped", "year-in-review", "mcp", "claude-skill"],
   "homepage": "https://wrapped.kurnaz.dev",
   "repository": { "type": "git", "url": "git+https://github.com/DogukanK/wrapped-for-claude.git" },
   "bugs": "https://github.com/DogukanK/wrapped-for-claude/issues",
   "author": "Dogukan Kurnaz",
   "license": "MIT",
   "bin": { "wrapped-for-claude": "bin/wrapped-for-claude.js" },
-  "files": ["bin/"],
+  "files": ["bin/", "lib/", "skill.md"],
+  "scripts": {
+    "prepack": "cp ../../plugin-directory/mcp/scan.mjs lib/scan.mjs && cp ../../plugin-directory/mcp/server.mjs lib/mcp.mjs && cp ../../web/skill.md skill.md"
+  },
   "engines": { "node": ">=18" }
 }

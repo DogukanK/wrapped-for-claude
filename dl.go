@@ -66,8 +66,7 @@ func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, name, st.ModTime(), f)
 }
 
-// handleInstall serves install.sh (macOS, Linux) or install.ps1 (Windows) with this deployment's origin filled in.
-// The script downloads the program for the visitor's system, checks it against SHA256SUMS and runs "wrapped local".
+// handleInstall serves install.sh, install.ps1 or skill.md with this deployment's origin filled in.
 func (sv *server) handleInstall(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimPrefix(r.URL.Path, "/")
 	script, ok := sv.installScripts[name]
@@ -81,5 +80,5 @@ func (sv *server) handleInstall(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
-	_, _ = io.WriteString(w, strings.Replace(script, "__WRAPPED_ORIGIN__", o, 1))
+	_, _ = io.WriteString(w, strings.ReplaceAll(script, "__WRAPPED_ORIGIN__", o))
 }
