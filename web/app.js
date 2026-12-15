@@ -2155,6 +2155,20 @@ function showExportLinks(links) {
   box.hidden = !links.length;
   if (links.length) box.focus();
 }
+let jszipPromise = null;
+function loadJSZip() {
+  if (typeof JSZip !== "undefined") return Promise.resolve(JSZip);
+  if (!jszipPromise) {
+    jszipPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/jszip.min.js";
+      s.onload = () => typeof JSZip !== "undefined" ? resolve(JSZip) : reject(new Error("JSZip unavailable"));
+      s.onerror = () => { jszipPromise = null; reject(new Error("Could not load ZIP reader")); };
+      document.head.appendChild(s);
+    });
+  }
+  return jszipPromise;
+}
 async function ingest(files) {
   if (!files.length) return;
   setup("chat_import");
@@ -2172,7 +2186,7 @@ async function ingest(files) {
     for (const f of files) {
       tell(t("reading", { f: f.name }));
       if (/\.zip$/i.test(f.name)) {
-        const zip = await JSZip.loadAsync(f), entries = Object.values(zip.files);
+        const Zip = await loadJSZip(), zip = await Zip.loadAsync(f), entries = Object.values(zip.files);
         const conversations = entries.filter(x => !x.dir && isConversations(x.name));
         if (!conversations.length) { unmatchedZip = true; continue; }
         const user = entries.find(x => /(^|\/)users\.json$/i.test(x.name));

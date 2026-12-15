@@ -10,10 +10,97 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#111110">
 <link rel="help" href="/llms.txt" type="text/plain" title="Claude Code setup">
+<link rel="preload" href="/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/core.css">
 <link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Wrapped for Claude",
+      "url": "https://wrapped.kurnaz.dev/",
+      "description": "See what your Claude Code tokens would cost on the API, your busiest coding hour, longest streak, top tools, and developer persona. Processed locally on your device.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux, Web",
+      "browserRequirements": "Requires JavaScript",
+      "softwareVersion": "1.3.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "image": "https://wrapped.kurnaz.dev/social-preview.png",
+      "screenshot": "https://wrapped.kurnaz.dev/social-preview.png",
+      "author": {
+        "@type": "Person",
+        "name": "Dogukan Kurnaz",
+        "url": "https://github.com/DogukanK"
+      },
+      "sameAs": [
+        "https://github.com/DogukanK/wrapped-for-claude",
+        "https://www.npmjs.com/package/wrapped-for-claude"
+      ],
+      "featureList": [
+        "Claude Code and claude.ai year in review story",
+        "API list-rate token cost estimate for Claude Code usage",
+        "Busiest coding hours, active days, and longest streak analytics",
+        "Developer persona class, XP levels, badges, and shareable comparison cards",
+        "100% local-first processing via npx, Homebrew, curl, PowerShell, Claude Code plugin, or MCP"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What leaves your device when using Wrapped for Claude?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nothing is uploaded. The local CLI reads your Claude Code data on your computer and opens the story with totals after the # fragment in the URL, which browsers never send to a server. Uploaded claude.ai export ZIP or JSON files are parsed locally in your browser. Only optional link sharing publishes your summary card."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is the Claude Code API value calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each reply in your Claude Code transcripts records its model and tokens. Wrapped for Claude prices input, output, cache reads, and cache writes at Anthropic's API list rates for that model so you can see what the same tokens would cost on the API."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do some Claude Code cards only cover the last 30 days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude Code deletes session transcripts after 30 days by default via the cleanupPeriodDays setting. Your prompt history and daily totals still cover the full year, and you can set cleanupPeriodDays to 365 in ~/.claude/settings.json (or run with --keep-year) to keep a full year of transcripts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are XP, levels, and developer classes calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every active day earns XP from chats, Claude Code sessions, and tool calls (capped at 300 per day), plus 20 XP per day of your best streak and 100 XP per badge. Your developer class combines day vs. night activity with hands-on vs. delegator tool usage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does friend comparison work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Comparison runs in your browser from two summary cards: 24-hour activity shape (45%), persona match (15%), chat vs. Claude Code mix (15%), night activity (10%), and overall activity (15%)."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main id="home" class="home">
@@ -31,7 +118,7 @@
   </section>
 
   <section class="load preset" id="presetbox" hidden>
-    <h1 class="big" id="preset_h"></h1>
+    <h2 class="big" id="preset_h"></h2>
     <button class="btn go" id="preset_go" type="button" data-t="preset_go"></button>
     <p class="small" id="preset_own" data-t="preset_own"></p>
   </section>
@@ -55,7 +142,7 @@
   </section>
 
   <section class="load lock" id="lockbox" hidden>
-    <h1 class="big" data-t="lock_h"></h1>
+    <h2 class="big" data-t="lock_h"></h2>
     <p id="lock_p"></p>
     <div class="cmd"><code id="lockurl"></code></div>
     <p data-t="lock_tab"></p>
@@ -84,8 +171,8 @@
       <article class="src src-cc" id="setup-code" aria-labelledby="setup-code-title">
         <h3 id="setup-code-title" tabindex="-1" data-t="setup_code_title">Open your Claude Code story</h3>
         <div class="stack desk">
-          <p class="setup-lead" data-t="paste_hint"></p>
-          <a class="btn lime" href="#setup-help" data-act="copyagent" data-place="setup" data-t="copy_agent"></a>
+          <p class="setup-lead" data-t="paste_hint">Copy the request, paste it into Claude Code on this computer, and approve Run when asked.</p>
+          <a class="btn lime" href="#setup-help" data-act="copyagent" data-place="setup" data-t="copy_agent">Copy for Claude Code</a>
         </div>
         <div class="stack mob">
           <p class="setup-lead" data-t="path_mob_p"></p>
@@ -200,18 +287,24 @@
   </section>
 
   <section class="priv" id="priv">
-    <h2 data-t="priv_h"></h2>
-    <p data-t="priv_p"></p>
+    <h2 data-t="priv_h">What leaves your device</h2>
+    <p data-t="priv_p">With the command, a small program reads your data on your computer and opens this page with the totals after the “#” in the address, a part browsers never send to a server; nothing is uploaded. (Prefer the page itself served from your computer? Add --offline.) Files you add on this page are read in this browser and never uploaded either. What you add is remembered on this device until you press “Forget my data”. Only link sharing publishes a standard card: your display name, badges and totals. Open the private manage link to keep access from this browser.</p>
   </section>
   <section class="faq" id="faqbox">
-    <h2 data-t="faq_h"></h2>
-    <div id="faq"></div>
+    <h2 data-t="faq_h">Questions</h2>
+    <div id="faq">
+      <details><summary>How is XP calculated?</summary><p>Every active day earns 40 + 15 × log₂(1 + chats) + 20 × log₂(1 + Claude Code sessions) + 5 × log₂(1 + tool calls) that day, at most 300, so steady use beats one huge day. Every day of your best streak adds 20. Every badge adds 100.</p></details>
+      <details><summary>How do levels work?</summary><p>Your level is 1 plus the whole part of √(XP ÷ 50). Level 2 starts at 50 XP, level 5 at 800, level 10 at 4,050, level 20 at 18,050.</p></details>
+      <details><summary>How is the API value worked out?</summary><p>Each reply in your Claude Code transcripts records its model and tokens. We price them at Anthropic's API list rates for that model: input, output, cache reads, and cache writes (1.25× input for 5 minutes, 2× for an hour). Chats on claude.ai are not counted. It is what the same tokens would cost on the API, not what you paid.</p></details>
+      <details><summary>Why do some cards only cover the last month?</summary><p>Claude Code deletes its session transcripts after 30 days by default (the cleanupPeriodDays setting). Your prompt history and daily totals are kept, so sessions, prompts, streaks and active days still cover the whole year. To keep everything next year, add "cleanupPeriodDays": 365 to ~/.claude/settings.json.</p></details>
+      <details><summary>What counts as a visit, an active day, a streak?</summary><p>A visit is one chat or one Claude Code session, dated by when it started, in your device's time zone. An active day has at least one visit. A streak is active days in a row. “Past midnight” means between 00:00 and 05:00.</p></details>
+      <details><summary>How is the match with a friend's card worked out?</summary><p>From the two cards only, in your browser: the shape of your 24 hours (45%), same persona (15%), your mix of chats and Claude Code (15%), how much of your activity is at night (10%) and how active you are overall (15%).</p></details>
+    </div>
   </section>
-  <footer class="foot small"><span data-t="foot"></span> <a href="/privacy.html" data-t="privacy"></a> · <a href="https://github.com/DogukanK/wrapped-for-claude" target="_blank" rel="noopener">GitHub</a></footer>
+  <footer class="foot small"><span data-t="foot">A fan project. Not affiliated with or endorsed by Anthropic or Spotify. Claude is a trademark of Anthropic.</span> <a href="/privacy.html" data-t="privacy">Privacy</a> · <a href="https://github.com/DogukanK/wrapped-for-claude" target="_blank" rel="noopener">GitHub</a></footer>
 </main>
 <main id="shared" class="home" hidden></main>
-<script src="/jszip.min.js"></script>
-<script src="/core.js"></script>
-<script src="/app.js"></script>
+<script defer src="/core.js"></script>
+<script defer src="/app.js"></script>
 </body>
 </html>
