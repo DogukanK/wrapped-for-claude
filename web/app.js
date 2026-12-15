@@ -2336,13 +2336,13 @@ async function drawVersusCard(mine, S) {
     you.persona, friend.persona, ...rows.map(row => row.label)].join(" "));
   const K = cardKit({ ...S, persona: "marathoner" });
   const { WD, HT, X0, INNER, x } = K;
-  const navy = "#181742", paper = "#fff7e7", lime = "#d4ff3a", cobalt = "#2449ff", coral = "#ff825f";
+  const navy = "#141312", paper = "#fff7e7", lime = "#d4ff3a", cobalt = "#2449ff", coral = "#ff6e4a";
   x.fillStyle = paper; x.fillRect(0, 0, WD, HT);
   x.save();
   x.beginPath(); x.rect(0, 0, WD, 570); x.clip();
   x.fillStyle = navy; x.fillRect(0, 0, WD, 570);
   K.blob(WD - 48, 72, 305, cobalt, 0.85);
-  K.blob(14, 490, 190, "#493574", 0.8);
+  K.blob(14, 490, 190, "#ff5a36", 0.85);
   x.restore();
   x.textAlign = "center";
   x.fillStyle = "#fff"; x.font = "700 28px Inter"; x.fillText(t("match_title"), WD / 2, 115);
