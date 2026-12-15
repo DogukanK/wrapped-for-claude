@@ -575,7 +575,8 @@ type pagePreview struct {
 	Desc  string
 	URL   string
 	Image string
-	quiet bool // no analytics: the page holds a story decrypted in the browser
+	quiet bool   // no analytics: the page holds a story decrypted in the browser
+	cache string // optional Cache-Control override (default: no-cache)
 }
 
 func (sv *server) writePage(w http.ResponseWriter, preview pagePreview) {
@@ -589,7 +590,11 @@ func (sv *server) writePage(w http.ResponseWriter, preview pagePreview) {
 	}
 	page := strings.Replace(string(sv.index), "<!--OG-->", meta.String(), 1)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-cache")
+	cc := preview.cache
+	if cc == "" {
+		cc = "no-cache"
+	}
+	w.Header().Set("Cache-Control", cc)
 	_, _ = io.WriteString(w, page)
 }
 
@@ -759,6 +764,7 @@ func (sv *server) routes() http.Handler {
 				Desc:  "See what your Claude Code tokens would cost on the API, your busiest hour, longest streak and developer persona. Processed locally on your device.",
 				URL:   origin + "/",
 				Image: origin + "/social-preview.png",
+				cache: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
 			}
 			if r.URL.Query().Has("demo") {
 				preview.Title = "Try the Wrapped for Claude demo"
@@ -774,8 +780,11 @@ func (sv *server) routes() http.Handler {
 		}
 		if strings.HasPrefix(r.URL.Path, "/fonts/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else if strings.HasPrefix(r.URL.Path, "/install/") || strings.HasPrefix(r.URL.Path, "/social/") ||
+			strings.HasSuffix(r.URL.Path, ".png") || strings.HasSuffix(r.URL.Path, ".ico") || strings.HasSuffix(r.URL.Path, ".svg") {
+			w.Header().Set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800")
 		} else {
-			w.Header().Set("Cache-Control", "no-cache")
+			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800")
 		}
 		files.ServeHTTP(w, r)
 	})
