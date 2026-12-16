@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -357,5 +358,31 @@ func TestTrimToShown(t *testing.T) {
 	}
 	if code.Prompts != 144 {
 		t.Errorf("a Claude Code-only card shows prompts: %+v", code)
+	}
+}
+
+// Cloudflare sits in front and keeps what it is told even across deploys: the page must name its
+// scripts by content, and files without a version must not stay at Cloudflare for long.
+func TestStaticCaching(t *testing.T) {
+	_, h := newTestServer(t)
+	get := func(p string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
+		return rec
+	}
+	home := get("/").Body.String()
+	m := regexp.MustCompile(`src="(/app\.js\?v=[0-9a-f]{12})"`).FindStringSubmatch(home)
+	if m == nil || strings.Contains(home, `"/core.css"`) {
+		t.Fatalf("home page must version its assets")
+	}
+	if rec := get(m[1]); rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "immutable") {
+		t.Errorf("versioned asset: %d %q", rec.Code, rec.Header().Get("Cache-Control"))
+	}
+	rec := get("/app.js")
+	if rec.Header().Get("CDN-Cache-Control") != "max-age=300" || !strings.Contains(rec.Header().Get("Vercel-CDN-Cache-Control"), "max-age=86400") {
+		t.Errorf("unversioned asset: CDN %q, Vercel %q", rec.Header().Get("CDN-Cache-Control"), rec.Header().Get("Vercel-CDN-Cache-Control"))
+	}
+	if cc := get("/api/stats").Header().Get("CDN-Cache-Control"); cc != "max-age=60" {
+		t.Errorf("stats CDN-Cache-Control: %q", cc)
 	}
 }

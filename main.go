@@ -6,6 +6,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -546,7 +547,9 @@ func (sv *server) handleDelete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (sv *server) handleStats(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]int{"total": sv.st.count()})
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=60") // a counter on the home page; a minute old is fine
+	_ = json.NewEncoder(w).Encode(map[string]int{"total": sv.st.count()})
 }
 
 // handleSharePage serves the app shell with Open Graph tags for one share.
@@ -742,6 +745,15 @@ func newServer(dataDir, baseURL string, trustXFF bool) (*server, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Cloudflare isn't purged on deploy, so the page names its own scripts and styles by content.
+	for _, name := range []string{"core.css", "style.css", "core.js", "app.js"} {
+		b, err := fs.ReadFile(static, name)
+		if err != nil {
+			return nil, err
+		}
+		sum := sha256.Sum256(b)
+		index = bytes.ReplaceAll(index, []byte(`"/`+name+`"`), []byte(`"/`+name+`?v=`+hex.EncodeToString(sum[:6])+`"`))
+	}
 	installs := map[string]string{}
 	for _, name := range []string{"install.sh", "install.ps1", "skill.md"} {
 		b, err := fs.ReadFile(static, name)
@@ -816,13 +828,21 @@ func (sv *server) routes() http.Handler {
 			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/fonts/") {
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		} else if strings.HasPrefix(r.URL.Path, "/install/") || strings.HasPrefix(r.URL.Path, "/social/") ||
-			strings.HasSuffix(r.URL.Path, ".png") || strings.HasSuffix(r.URL.Path, ".ico") || strings.HasSuffix(r.URL.Path, ".svg") {
-			w.Header().Set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800")
-		} else {
-			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800")
+		h := w.Header()
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/fonts/") || r.URL.Query().Has("v"):
+			h.Set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable")
+		default:
+			// Vercel's cache is purged on every deploy, Cloudflare's is not: keep the long copy at Vercel and
+			// let Cloudflare check back every five minutes, which Vercel answers without the container.
+			browser := "300"
+			if strings.HasPrefix(r.URL.Path, "/install/") || strings.HasPrefix(r.URL.Path, "/social/") ||
+				strings.HasSuffix(r.URL.Path, ".png") || strings.HasSuffix(r.URL.Path, ".ico") || strings.HasSuffix(r.URL.Path, ".svg") {
+				browser = "3600"
+			}
+			h.Set("Cache-Control", "public, max-age="+browser)
+			h.Set("Vercel-CDN-Cache-Control", "max-age=86400, stale-while-revalidate=604800")
+			h.Set("CDN-Cache-Control", "max-age=300")
 		}
 		files.ServeHTTP(w, r)
 	})
