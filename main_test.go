@@ -91,6 +91,12 @@ func TestShareLifecycle(t *testing.T) {
 	if cc := og.Header().Get("Cache-Control"); cc != "public, max-age=600, s-maxage=600" {
 		t.Errorf("og cache: %q (a deleted card's picture must not linger)", cc)
 	}
+	if cc := og.Header().Get("CDN-Cache-Control"); cc != "max-age=600" {
+		t.Errorf("og CDN-Cache-Control: %q (Cloudflare never sees s-maxage)", cc)
+	}
+	if cc := page.Header().Get("CDN-Cache-Control"); cc != "max-age=60, stale-while-revalidate=60" {
+		t.Errorf("share page CDN-Cache-Control: %q", cc)
+	}
 	if img, err := png.Decode(og.Body); err != nil || img.Bounds().Dx() != 1200 || img.Bounds().Dy() != 630 {
 		t.Fatalf("og image invalid: %v", err)
 	}

@@ -665,8 +665,44 @@ func secureWith(csp string, next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("Permissions-Policy", "geolocation=(), camera=(), microphone=()")
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(&cdnWriter{ResponseWriter: w}, r)
 	})
+}
+
+var sMaxAgeRe = regexp.MustCompile(`s-maxage=(\d+)`)
+var swrRe = regexp.MustCompile(`stale-while-revalidate=\d+`)
+
+// cdnWriter copies a response's s-maxage into CDN-Cache-Control. Vercel strips s-maxage before Cloudflare
+// sees it, so without the copy Cloudflare revalidates every request against the container.
+type cdnWriter struct {
+	http.ResponseWriter
+	done bool
+}
+
+func (c *cdnWriter) mirror() {
+	if c.done {
+		return
+	}
+	c.done = true
+	h := c.Header()
+	cc := h.Get("Cache-Control")
+	if m := sMaxAgeRe.FindStringSubmatch(cc); m != nil && h.Get("CDN-Cache-Control") == "" {
+		v := "max-age=" + m[1]
+		if swr := swrRe.FindString(cc); swr != "" {
+			v += ", " + swr
+		}
+		h.Set("CDN-Cache-Control", v)
+	}
+}
+
+func (c *cdnWriter) WriteHeader(code int)        { c.mirror(); c.ResponseWriter.WriteHeader(code) }
+func (c *cdnWriter) Write(b []byte) (int, error) { c.mirror(); return c.ResponseWriter.Write(b) }
+func (c *cdnWriter) Unwrap() http.ResponseWriter { return c.ResponseWriter }
+func (c *cdnWriter) Flush() {
+	if f, ok := c.ResponseWriter.(http.Flusher); ok {
+		c.mirror()
+		f.Flush()
+	}
 }
 
 const ogTmpl = `<link rel="canonical" href="{{.URL}}">
