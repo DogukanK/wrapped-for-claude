@@ -88,7 +88,7 @@ func TestShareLifecycle(t *testing.T) {
 	if og.Code != 200 {
 		t.Fatalf("og: %d", og.Code)
 	}
-	if cc := og.Header().Get("Cache-Control"); cc != "public, max-age=600" {
+	if cc := og.Header().Get("Cache-Control"); cc != "public, max-age=600, s-maxage=600" {
 		t.Errorf("og cache: %q (a deleted card's picture must not linger)", cc)
 	}
 	if img, err := png.Decode(og.Body); err != nil || img.Bounds().Dx() != 1200 || img.Bounds().Dy() != 630 {

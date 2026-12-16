@@ -64,7 +64,10 @@ func TestDownloads(t *testing.T) {
 	if rec := get("/dl/wrapped-linux-amd64"); rec.Header().Get("Cache-Control") != "no-cache" {
 		t.Errorf("unversioned download must be revalidated, got %q", rec.Header().Get("Cache-Control"))
 	}
-	if rec := get("/dl/abc123/wrapped-linux-amd64"); rec.Code != http.StatusOK || rec.Body.String() != "bin" || !strings.Contains(rec.Header().Get("Cache-Control"), "immutable") {
+	if rec := get("/dl/SHA256SUMS"); !strings.Contains(rec.Header().Get("Cache-Control"), "s-maxage=300") {
+		t.Errorf("checksum list must be CDN-cacheable, got %q", rec.Header().Get("Cache-Control"))
+	}
+	if rec := get("/dl/abc123/wrapped-linux-amd64"); rec.Code != http.StatusOK || rec.Body.String() != "bin" || !strings.Contains(rec.Header().Get("Cache-Control"), "s-maxage=31536000, immutable") {
 		t.Errorf("versioned download: %d %q %q", rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
 	}
 	for _, p := range []string{"/dl/abc124/wrapped-linux-amd64", "/dl/abc123/SHA256SUMS", "/dl/abc123/secret.txt", "/dl/abc123/wrapped-darwin-arm64"} {

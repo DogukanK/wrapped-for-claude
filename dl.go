@@ -58,9 +58,13 @@ func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	}
-	if sum != "" {
-		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	} else {
+	// Vercel's CDN keeps only what s-maxage allows (max-age is for browsers) and drops it on each deploy.
+	switch {
+	case sum != "":
+		w.Header().Set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable")
+	case name == "SHA256SUMS":
+		w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=300")
+	default:
 		w.Header().Set("Cache-Control", "no-cache")
 	}
 	http.ServeContent(w, r, name, st.ModTime(), f)
@@ -79,6 +83,6 @@ func (sv *server) handleInstall(w http.ResponseWriter, r *http.Request) {
 		o = ""
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=300") // the CDN keys on host, so each origin keeps its own copy
 	_, _ = io.WriteString(w, strings.ReplaceAll(script, "__WRAPPED_ORIGIN__", o))
 }

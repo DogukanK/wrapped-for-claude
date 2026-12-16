@@ -628,7 +628,7 @@ func (sv *server) handleOG(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "image/png")
 	// Short, so a deleted card's picture stops being served soon after; crawlers keep their own copy anyway.
-	w.Header().Set("Cache-Control", "public, max-age=600")
+	w.Header().Set("Cache-Control", "public, max-age=600, s-maxage=600")
 	_, _ = w.Write(png)
 }
 
