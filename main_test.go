@@ -382,6 +382,9 @@ func TestStaticCaching(t *testing.T) {
 	if rec.Header().Get("CDN-Cache-Control") != "max-age=300" || !strings.Contains(rec.Header().Get("Vercel-CDN-Cache-Control"), "max-age=86400") {
 		t.Errorf("unversioned asset: CDN %q, Vercel %q", rec.Header().Get("CDN-Cache-Control"), rec.Header().Get("Vercel-CDN-Cache-Control"))
 	}
+	if rec := get("/about"); rec.Code != http.StatusFound || rec.Header().Get("CDN-Cache-Control") != "max-age=3600" {
+		t.Errorf("unknown page redirect must be cacheable: %d %q", rec.Code, rec.Header().Get("CDN-Cache-Control"))
+	}
 	if cc := get("/api/stats").Header().Get("CDN-Cache-Control"); cc != "max-age=60" {
 		t.Errorf("stats CDN-Cache-Control: %q", cc)
 	}

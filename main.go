@@ -830,6 +830,9 @@ func (sv *server) routes() http.Handler {
 		}
 		// A mistyped or outdated page link lands on the home page; a missing file still gets a 404.
 		if _, err := fs.Stat(sv.static, strings.TrimPrefix(r.URL.Path, "/")); err != nil && !strings.Contains(path.Base(r.URL.Path), ".") {
+			// Crawlers guess /about, /contact and the like over and over; answer them from the CDN.
+			w.Header().Set("Cache-Control", "public, max-age=3600, s-maxage=3600")
+			w.Header().Set("Vercel-CDN-Cache-Control", untilDeploy)
 			http.Redirect(w, r, "/", http.StatusFound)
 			return
 		}
