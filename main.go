@@ -549,6 +549,8 @@ func (sv *server) handleDelete(w http.ResponseWriter, r *http.Request) {
 func (sv *server) handleStats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=60") // a counter on the home page; a minute old is fine
+	// Vercel's CDN answers for ten minutes, so the counter alone does not keep the container awake.
+	w.Header().Set("Vercel-CDN-Cache-Control", "max-age=600, stale-while-revalidate=3600")
 	_ = json.NewEncoder(w).Encode(map[string]int{"total": sv.st.count()})
 }
 
@@ -570,7 +572,7 @@ func (sv *server) handleSharePage(w http.ResponseWriter, r *http.Request) {
 		Desc:  describe(s),
 		URL:   origin + "/w/" + id,
 		Image: origin + "/og/" + id + ".png",
-		// The CDN may keep a deleted card's page up to two minutes; the OG image already lingers longer.
+		// The CDN may keep a deleted card's page up to two minutes; the OG image lingers up to a day.
 		cache: "public, max-age=0, s-maxage=60, stale-while-revalidate=60",
 	})
 }
@@ -632,8 +634,8 @@ func (sv *server) handleOG(w http.ResponseWriter, r *http.Request) {
 		sv.ogMu.Unlock()
 	}
 	w.Header().Set("Content-Type", "image/png")
-	// Short, so a deleted card's picture stops being served soon after; crawlers keep their own copy anyway.
-	w.Header().Set("Cache-Control", "public, max-age=600, s-maxage=600")
+	// A card's picture never changes; a deleted one may linger a day, as crawlers keep their own copy anyway.
+	w.Header().Set("Cache-Control", "public, max-age=86400, s-maxage=86400")
 	_, _ = w.Write(png)
 }
 

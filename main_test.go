@@ -89,10 +89,10 @@ func TestShareLifecycle(t *testing.T) {
 	if og.Code != 200 {
 		t.Fatalf("og: %d", og.Code)
 	}
-	if cc := og.Header().Get("Cache-Control"); cc != "public, max-age=600, s-maxage=600" {
-		t.Errorf("og cache: %q (a deleted card's picture must not linger)", cc)
+	if cc := og.Header().Get("Cache-Control"); cc != "public, max-age=86400, s-maxage=86400" {
+		t.Errorf("og cache: %q", cc)
 	}
-	if cc := og.Header().Get("CDN-Cache-Control"); cc != "max-age=600" {
+	if cc := og.Header().Get("CDN-Cache-Control"); cc != "max-age=86400" {
 		t.Errorf("og CDN-Cache-Control: %q (Cloudflare never sees s-maxage)", cc)
 	}
 	if cc := page.Header().Get("CDN-Cache-Control"); cc != "max-age=60, stale-while-revalidate=60" {
