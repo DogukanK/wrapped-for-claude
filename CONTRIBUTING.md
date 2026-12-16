@@ -42,5 +42,17 @@ After an intended schema change, run `go test ./... -update` and commit the new 
 - Screenshots and recordings use sample data only.
 - Security problems go to [SECURITY.md](SECURITY.md), not to issues.
 
+## Deploys and caching
+
+A push to `main` deploys wrapped.kurnaz.dev only when it changes what the server serves: Go sources, `web/`,
+`fonts/`, `vendor/`, `go.mod`, `go.sum`, `Dockerfile.vercel`, `vercel.json` or `.vercelignore`. Other
+changes (plugin, packaging, CI, docs) skip the deploy. Batch small fixes into one push: every deploy starts
+a new server.
+
+Cloudflare sits in front of Vercel and is not purged on deploy. Responses say how long each layer keeps
+them: `s-maxage` reaches Cloudflare as `CDN-Cache-Control`, `Vercel-CDN-Cache-Control` holds files until the
+next deploy, and the home page loads its scripts and styles as `?v=<hash>`. A file the home page loads
+must be listed in `newServer` in `main.go` to get a version.
+
 By contributing you agree your work is released under the [MIT license](LICENSE) and that you follow the
 [code of conduct](CODE_OF_CONDUCT.md).
