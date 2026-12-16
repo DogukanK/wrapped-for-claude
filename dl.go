@@ -64,6 +64,7 @@ func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable")
 	case name == "SHA256SUMS":
 		w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=300")
+		w.Header().Set("Vercel-CDN-Cache-Control", untilDeploy)
 	default:
 		w.Header().Set("Cache-Control", "no-cache")
 	}
@@ -84,5 +85,6 @@ func (sv *server) handleInstall(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=300") // the CDN keys on host, so each origin keeps its own copy
+	w.Header().Set("Vercel-CDN-Cache-Control", untilDeploy)
 	_, _ = io.WriteString(w, strings.ReplaceAll(script, "__WRAPPED_ORIGIN__", o))
 }

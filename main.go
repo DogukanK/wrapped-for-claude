@@ -672,6 +672,10 @@ func secureWith(csp string, next http.Handler) http.Handler {
 	})
 }
 
+// untilDeploy keeps a response at Vercel's CDN, which every deploy purges, for anything that changes only with
+// a deploy. Cloudflare still gets the shorter s-maxage through CDN-Cache-Control, as it is never purged.
+const untilDeploy = "max-age=86400, stale-while-revalidate=604800"
+
 var sMaxAgeRe = regexp.MustCompile(`s-maxage=(\d+)`)
 var swrRe = regexp.MustCompile(`stale-while-revalidate=\d+`)
 
@@ -816,6 +820,7 @@ func (sv *server) routes() http.Handler {
 				Image: origin + "/social-preview.png",
 				cache: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
 			}
+			w.Header().Set("Vercel-CDN-Cache-Control", untilDeploy)
 			if r.URL.Query().Has("demo") {
 				preview.Title = "Try the Wrapped for Claude demo"
 				preview.URL += "?demo"
@@ -841,7 +846,7 @@ func (sv *server) routes() http.Handler {
 				browser = "3600"
 			}
 			h.Set("Cache-Control", "public, max-age="+browser)
-			h.Set("Vercel-CDN-Cache-Control", "max-age=86400, stale-while-revalidate=604800")
+			h.Set("Vercel-CDN-Cache-Control", untilDeploy)
 			h.Set("CDN-Cache-Control", "max-age=300")
 		}
 		files.ServeHTTP(w, r)
