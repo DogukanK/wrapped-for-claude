@@ -4,8 +4,7 @@
     "web": {
       "runtime": "container",
       "root": ".",
-      "entrypoint": "Dockerfile.vercel",
-      "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- \"*.go\" \":!*_test.go\" web fonts vendor go.mod go.sum Dockerfile.vercel vercel.json .vercelignore"
+      "entrypoint": "Dockerfile.vercel"
     }
   },
   "rewrites": [
