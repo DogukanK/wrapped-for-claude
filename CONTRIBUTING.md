@@ -46,8 +46,9 @@ After an intended schema change, run `go test ./... -update` and commit the new 
 
 A push to `main` deploys wrapped.kurnaz.dev only when it changes what the server serves: Go sources, `web/`,
 `fonts/`, `vendor/`, `go.mod`, `go.sum`, `Dockerfile.vercel`, `vercel.json` or `.vercelignore`. Other
-changes (plugin, packaging, CI, docs) skip the deploy. Batch small fixes into one push: every deploy starts
-a new server.
+changes (plugin, packaging, CI, docs) skip the deploy. The rule is the project's Ignored Build Step in the
+Vercel settings, not `vercel.json`: Vercel refuses a top-level `ignoreCommand` next to `services` and ignores
+one inside a service. Batch small fixes into one push: every deploy starts a new server.
 
 Cloudflare sits in front of Vercel and is not purged on deploy. Responses say how long each layer keeps
 them: `s-maxage` reaches Cloudflare as `CDN-Cache-Control`, `Vercel-CDN-Cache-Control` holds files until the
