@@ -567,6 +567,8 @@ func (sv *server) handleSharePage(w http.ResponseWriter, r *http.Request) {
 		Desc:  describe(s),
 		URL:   origin + "/w/" + id,
 		Image: origin + "/og/" + id + ".png",
+		// The CDN may keep a deleted card's page up to two minutes; the OG image already lingers longer.
+		cache: "public, max-age=0, s-maxage=60, stale-while-revalidate=60",
 	})
 }
 
