@@ -39,7 +39,9 @@ func (sv *server) dlSum(name string) string {
 // current build and must be checked again on every request, or a cache could pair it with newer SHA256SUMS.
 func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 	name, sum := r.PathValue("file"), r.PathValue("sum")
-	if sv.dl == nil || !dlFiles[name] || (sum != "" && (name == "SHA256SUMS" || sum != sv.dlSum(name))) {
+	// The install scripts never add a query. Each new one misses every cache and pulls the whole program from
+	// the origin again, which a loop could use to burn through the host's transfer quota.
+	if sv.dl == nil || r.URL.RawQuery != "" || !dlFiles[name] || (sum != "" && (name == "SHA256SUMS" || sum != sv.dlSum(name))) {
 		http.NotFound(w, r)
 		return
 	}
