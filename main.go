@@ -380,7 +380,7 @@ type server struct {
 	static         fs.FS
 	index          []byte
 	installScripts map[string]string // install.sh and install.ps1, origin not yet filled in
-	dlDir          string            // prebuilt programs for the install scripts; empty turns /dl off
+	dl             fs.FS             // prebuilt programs for the install scripts; nil turns /dl off
 	shareTmpl      *template.Template
 	baseURL        string
 	legacyURL      string
@@ -403,6 +403,21 @@ const proxySecretHeader = "X-Wrapped-Proxy"
 
 // version is set at release time with -ldflags "-X main.version=vX.Y.Z".
 var version = "dev"
+
+// serverArgs holds server flags baked in at build time (scripts/vercel-build.sh). Vercel starts the binary with
+// no arguments and a PORT, which would otherwise run the local flow.
+var serverArgs = ""
+
+// withServerArgs turns a bare start into a server start when flags were baked in.
+func withServerArgs(args []string, baked, port string) []string {
+	if baked == "" || len(args) != 1 {
+		return args
+	}
+	if port == "" {
+		port = "8787"
+	}
+	return append([]string{args[0], "-addr", "0.0.0.0:" + port}, strings.Fields(baked)...)
+}
 
 func (sv *server) clientIP(r *http.Request) string {
 	// Anyone reaching the platform URL directly can forge CF-Connecting-IP, so with a proxy secret set only
@@ -549,7 +564,7 @@ func (sv *server) handleDelete(w http.ResponseWriter, r *http.Request) {
 func (sv *server) handleStats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=60") // a counter on the home page; a minute old is fine
-	// Vercel's CDN answers for ten minutes, so the counter alone does not keep the container awake.
+	// Vercel's CDN answers for ten minutes, so the counter alone does not start the server.
 	w.Header().Set("Vercel-CDN-Cache-Control", "max-age=600, stale-while-revalidate=3600")
 	_ = json.NewEncoder(w).Encode(map[string]int{"total": sv.st.count()})
 }
@@ -682,7 +697,7 @@ var sMaxAgeRe = regexp.MustCompile(`s-maxage=(\d+)`)
 var swrRe = regexp.MustCompile(`stale-while-revalidate=\d+`)
 
 // cdnWriter copies a response's s-maxage into CDN-Cache-Control. Vercel strips s-maxage before Cloudflare
-// sees it, so without the copy Cloudflare revalidates every request against the container.
+// sees it, so without the copy Cloudflare revalidates every request against the server.
 type cdnWriter struct {
 	http.ResponseWriter
 	done bool
@@ -844,7 +859,7 @@ func (sv *server) routes() http.Handler {
 			h.Set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable")
 		default:
 			// Vercel's cache is purged on every deploy, Cloudflare's is not: keep the long copy at Vercel and
-			// let Cloudflare check back every five minutes, which Vercel answers without the container.
+			// let Cloudflare check back every five minutes, which Vercel answers without the server.
 			browser := "300"
 			if strings.HasPrefix(r.URL.Path, "/install/") || strings.HasPrefix(r.URL.Path, "/social/") ||
 				strings.HasSuffix(r.URL.Path, ".png") || strings.HasSuffix(r.URL.Path, ".ico") || strings.HasSuffix(r.URL.Path, ".svg") {
@@ -916,6 +931,7 @@ func isServerArgs(args []string) bool {
 }
 
 func main() {
+	os.Args = withServerArgs(os.Args, serverArgs, os.Getenv("PORT"))
 	// No arguments (as npx, brew or a double click run it) or local flags mean the local flow; the server gets server flags.
 	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
 		fmt.Println("wrapped", version)
@@ -956,7 +972,12 @@ func main() {
 	if err := sv.setLegacyURL(*legacy); err != nil {
 		log.Fatal(err)
 	}
-	sv.dlDir = *dl
+	switch {
+	case *dl != "":
+		sv.dl = os.DirFS(*dl)
+	case embeddedDL != nil:
+		sv.dl = embeddedDL
+	}
 	if *ipHeaders != "" {
 		sv.ipHeaders = strings.Split(*ipHeaders, ",")
 		sv.proxySecret = strings.TrimSpace(os.Getenv("WRAPPED_PROXY_SECRET"))

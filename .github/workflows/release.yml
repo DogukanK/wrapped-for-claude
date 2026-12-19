@@ -25,7 +25,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test -mod=vendor ./...
-      # Same targets and flags as Dockerfile.vercel. These carry the version and git stamp; /dl builds say "dev",
+      # Same targets and flags as scripts/vercel-build.sh. These carry the version and git stamp; /dl builds say "dev",
       # so their SHA256SUMS differ from this release's by design.
       - name: Build
         env:

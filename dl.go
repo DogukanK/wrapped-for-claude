@@ -2,11 +2,13 @@ package main
 
 import (
 	"io"
+	"io/fs"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 )
+
+// embeddedDL holds the programs when a build embeds them (dl_embed.go, -tags embeddl); nil otherwise.
+var embeddedDL fs.FS
 
 // dlFiles are the prebuilt programs the install scripts fetch. Nothing else in the download folder is served.
 var dlFiles = map[string]bool{
@@ -18,9 +20,9 @@ var dlFiles = map[string]bool{
 	"SHA256SUMS":                true,
 }
 
-// dlSum returns name's checksum from the SHA256SUMS in the -dl folder, or "" when it has none.
+// dlSum returns name's checksum from the download folder's SHA256SUMS, or "" when it has none.
 func (sv *server) dlSum(name string) string {
-	sums, err := os.ReadFile(filepath.Join(sv.dlDir, "SHA256SUMS"))
+	sums, err := fs.ReadFile(sv.dl, "SHA256SUMS")
 	if err != nil {
 		return ""
 	}
@@ -37,11 +39,11 @@ func (sv *server) dlSum(name string) string {
 // current build and must be checked again on every request, or a cache could pair it with newer SHA256SUMS.
 func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 	name, sum := r.PathValue("file"), r.PathValue("sum")
-	if sv.dlDir == "" || !dlFiles[name] || (sum != "" && (name == "SHA256SUMS" || sum != sv.dlSum(name))) {
+	if sv.dl == nil || !dlFiles[name] || (sum != "" && (name == "SHA256SUMS" || sum != sv.dlSum(name))) {
 		http.NotFound(w, r)
 		return
 	}
-	f, err := os.Open(filepath.Join(sv.dlDir, name))
+	f, err := sv.dl.Open(name)
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -68,7 +70,12 @@ func (sv *server) handleDL(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.Header().Set("Cache-Control", "no-cache")
 	}
-	http.ServeContent(w, r, name, st.ModTime(), f)
+	rs, ok := f.(io.ReadSeeker)
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	http.ServeContent(w, r, name, st.ModTime(), rs)
 }
 
 // handleInstall serves install.sh, install.ps1 or skill.md with this deployment's origin filled in.
