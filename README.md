@@ -212,7 +212,8 @@ loopback or private peers), `-dl` (a folder with `wrapped-darwin-arm64`, `wrappe
 whose `X-Wrapped-Proxy` header carries that secret, which your CDN adds). A `Dockerfile` is included. Deploy the server before new programs: a new program
 writes links only the new page reads.
 
-wrapped.kurnaz.dev runs on Vercel from `Dockerfile.vercel`, which also builds the programs for `/dl`. With
+wrapped.kurnaz.dev runs on Vercel as a Go function built by `scripts/vercel-build.sh`, which bakes in the server
+flags and embeds the programs for `/dl` (`-tags embeddl`). With
 `KV_REST_API_URL` and `KV_REST_API_TOKEN` set (Upstash Redis), cards and phone links are kept in Redis instead
 of `-data`.
 

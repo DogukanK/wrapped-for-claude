@@ -389,3 +389,21 @@ func TestStaticCaching(t *testing.T) {
 		t.Errorf("stats CDN-Cache-Control: %q", cc)
 	}
 }
+
+func TestWithServerArgs(t *testing.T) {
+	baked := "-data /tmp/data -base-url https://w.example"
+	if got := withServerArgs([]string{"wrapped"}, "", "3000"); len(got) != 1 {
+		t.Fatalf("no baked flags must keep the local flow: %q", got)
+	}
+	if got := withServerArgs([]string{"wrapped", "local"}, baked, "3000"); len(got) != 2 || got[1] != "local" {
+		t.Fatalf("explicit arguments must win: %q", got)
+	}
+	got := withServerArgs([]string{"wrapped"}, baked, "3000")
+	want := []string{"wrapped", "-addr", "0.0.0.0:3000", "-data", "/tmp/data", "-base-url", "https://w.example"}
+	if strings.Join(got, " ") != strings.Join(want, " ") || !isServerArgs(got[1:]) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	if got := withServerArgs([]string{"wrapped"}, baked, ""); got[2] != "0.0.0.0:8787" {
+		t.Fatalf("missing PORT must fall back to 8787: %q", got)
+	}
+}

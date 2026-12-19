@@ -41,7 +41,7 @@ func TestDownloads(t *testing.T) {
 		t.Fatalf("downloads must be off without -dl, got %d", rec.Code)
 	}
 	dir := t.TempDir()
-	sv.dlDir = dir
+	sv.dl = os.DirFS(dir)
 	if err := os.WriteFile(filepath.Join(dir, "wrapped-linux-amd64"), []byte("bin"), 0o644); err != nil {
 		t.Fatal(err)
 	}
