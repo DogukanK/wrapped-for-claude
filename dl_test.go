@@ -70,7 +70,8 @@ func TestDownloads(t *testing.T) {
 	if rec := get("/dl/abc123/wrapped-linux-amd64"); rec.Code != http.StatusOK || rec.Body.String() != "bin" || !strings.Contains(rec.Header().Get("Cache-Control"), "s-maxage=31536000, immutable") {
 		t.Errorf("versioned download: %d %q %q", rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
 	}
-	for _, p := range []string{"/dl/abc124/wrapped-linux-amd64", "/dl/abc123/SHA256SUMS", "/dl/abc123/secret.txt", "/dl/abc123/wrapped-darwin-arm64"} {
+	for _, p := range []string{"/dl/abc124/wrapped-linux-amd64", "/dl/abc123/SHA256SUMS", "/dl/abc123/secret.txt", "/dl/abc123/wrapped-darwin-arm64",
+		"/dl/abc123/wrapped-linux-amd64?x=1", "/dl/SHA256SUMS?x=1"} {
 		if rec := get(p); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: want 404, got %d", p, rec.Code)
 		}
